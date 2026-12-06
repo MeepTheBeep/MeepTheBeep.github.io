@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oxidationszahlen üben</title>
+<style>
+:root{
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bg:#f3f4f7; --card:#ffffff; --ink:#1b2130; --muted:#5f6b7d; --line:#e1e5eb; --soft:#f6f7f9;
+  --accent:#2456c8; --accent-weak:#eaf0fd; --accent-ink:#ffffff;
+  --ok:#17803d; --ok-weak:#e6f5ea; --bad:#c42b2b; --bad-weak:#fdeceb; --warn:#b85c00; --warn-weak:#fff3e2;
+  --opt:#c3c9d2; --opt-hover:#6f7a8a; --hi:#ffe49a;
+  --shadow: 0 1px 2px rgba(16,24,40,.05), 0 6px 18px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#12151b; --card:#1b2029; --ink:#e8ebf1; --muted:#9ba5b4; --line:#2c333e; --soft:#222833;
+    --accent:#7ea3ff; --accent-weak:#22304d; --accent-ink:#0f1420;
+    --ok:#4fd07f; --ok-weak:#163323; --bad:#ff7b7b; --bad-weak:#3b1d1f; --warn:#ffb347; --warn-weak:#3a2a12;
+    --opt:#4b5361; --opt-hover:#a3acba; --hi:#5a4a17; --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg); color:var(--ink); font-family:var(--font); font-size:16px; line-height:1.45; -webkit-text-size-adjust:100%;}
+button,select{font:inherit; color:inherit}
+[hidden]{display:none !important}
+
+/* ---------- Kopfzeile ---------- */
+.top{background:var(--card); border-bottom:1px solid var(--line);}
+.top-inner{max-width:1240px; margin:0 auto; padding:12px 16px; display:flex; align-items:center; gap:16px 24px; flex-wrap:wrap;}
+.brand{display:flex; align-items:center; gap:12px; margin-right:auto;}
+.back{color:var(--muted); font-size:14px; font-weight:600; text-decoration:none; padding:6px 10px 6px 0; border-right:1px solid var(--line);}
+.back::before{content:"‹ ";}
+.back:hover{color:var(--accent);}
+@media (max-width: 600px){ .back{border-right:0; width:100%; padding:0;} }
+.back:focus-visible{outline:3px solid var(--accent); outline-offset:2px; border-radius:4px;}
+.logo{width:42px; height:42px; border-radius:11px; background:var(--accent); color:var(--accent-ink); display:grid; place-items:center; font-weight:800; font-size:15px; letter-spacing:-.02em;}
+.brand h1{font-size:20px; margin:0; line-height:1.2;}
+.brand p{margin:0; color:var(--muted); font-size:13.5px;}
+.tabs{display:flex; gap:4px; background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:4px;}
+.tabs button{border:0; background:transparent; padding:8px 14px; border-radius:9px; cursor:pointer; font-weight:600; color:var(--muted);}
+.tabs button.active{background:var(--card); color:var(--ink); box-shadow:var(--shadow);}
+.notation{display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--muted);}
+.seg{display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden;}
+.seg button{border:0; background:var(--card); padding:6px 11px; cursor:pointer; font-weight:700; color:var(--muted);}
+.seg button + button{border-left:1px solid var(--line);}
+.seg button.active{background:var(--accent); color:var(--accent-ink);}
+
+/* ---------- Layout ---------- */
+main{max-width:1240px; margin:0 auto; padding:16px;}
+.layout{display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:16px; align-items:start;}
+@media (max-width: 960px){ .layout{grid-template-columns:minmax(0,1fr);} }
+.card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; box-shadow:var(--shadow);}
+aside{display:flex; flex-direction:column; gap:16px; min-width:0;}
+aside h2, .help summary{font-size:15px; margin:0 0 10px; font-weight:700;}
+
+/* ---------- Aufgabenkarte ---------- */
+.card-head{display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap; margin-bottom:12px;}
+.lvl{display:flex; align-items:center; gap:10px; flex-wrap:wrap; min-width:0; max-width:100%;}
+.lvl select{padding:7px 10px; border-radius:9px; border:1px solid var(--line); background:var(--soft); font-weight:600; max-width:100%; min-width:0;}
+svg.mol, .slot, .btn, .pop-btn, .tabs button{-webkit-tap-highlight-color:transparent;}
+@media (max-width: 600px){
+  main{padding:10px;}
+  .card{padding:14px; border-radius:14px;}
+  .top-inner{padding:10px 12px; gap:10px;}
+  .tabs{width:100%;}
+  .tabs button{flex:1; padding:8px 6px; font-size:14px;}
+  .lvl select{width:100%;}
+  .stage{min-height:220px;}
+  .task-title .name{font-size:19px;}
+}
+.dots{display:flex; gap:5px; align-items:center;}
+.dots i{width:10px; height:10px; border-radius:50%; background:var(--line); display:block;}
+.dots i.on{background:var(--accent);}
+.dots span{font-size:13px; color:var(--muted); margin-left:4px;}
+.score{display:flex; gap:12px; font-size:13.5px; color:var(--muted); flex-wrap:wrap;}
+.score b{color:var(--ink);}
+.task-title{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin:2px 0 10px;}
+.task-title .name{font-size:22px; font-weight:700;}
+.task-title .sf{font-size:18px; color:var(--muted); font-weight:500;}
+.steps-row{display:flex; align-items:center; justify-content:space-between; gap:8px 16px; flex-wrap:wrap; margin:0 0 6px;}
+.steps{display:flex; gap:8px; list-style:none; padding:0; margin:0; flex-wrap:wrap;}
+.switch{display:inline-flex; align-items:center; gap:9px; cursor:pointer; font-size:14px; color:var(--muted); user-select:none; -webkit-user-select:none; position:relative;}
+.switch input{position:absolute; opacity:0; width:1px; height:1px; margin:0;}
+.switch .track{width:42px; height:24px; border-radius:999px; background:var(--opt); position:relative; transition:background .15s; flex:none;}
+.switch .thumb{position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.3); transition:transform .15s;}
+.switch input:checked + .track{background:var(--accent);}
+.switch input:checked + .track .thumb{transform:translateX(18px);}
+.switch input:focus-visible + .track{outline:3px solid var(--accent); outline-offset:2px;}
+.switch input:checked ~ .sw-lbl{color:var(--ink); font-weight:600;}
+.switch small{font-size:12.5px; font-weight:400; color:var(--muted);}
+.steps li{display:flex; align-items:center; gap:7px; font-size:14px; color:var(--muted); background:var(--soft); border:1px solid var(--line); padding:5px 11px 5px 6px; border-radius:999px;}
+.steps li .n{width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-size:12.5px; font-weight:700; background:var(--line); color:var(--muted);}
+.steps li.active{color:var(--ink); border-color:var(--accent); background:var(--accent-weak); font-weight:600;}
+.steps li.active .n{background:var(--accent); color:var(--accent-ink);}
+.steps li.done .n{background:var(--ok); color:#fff;}
+.stage{min-height:330px; display:flex; align-items:center; justify-content:center; padding:10px 0; overflow:hidden;}
+
+.feedback{border-radius:12px; padding:12px 14px; margin:6px 0 14px; font-size:15px; border:1px solid var(--line); background:var(--soft);}
+.feedback.info{background:var(--accent-weak); border-color:transparent;}
+.feedback.ok{background:var(--ok-weak); border-color:transparent; color:var(--ink);}
+.feedback.bad{background:var(--bad-weak); border-color:transparent;}
+.feedback.warn{background:var(--warn-weak); border-color:transparent;}
+.feedback.success{background:var(--ok-weak); border-color:transparent; text-align:center; padding:16px 14px;}
+.feedback .hint{display:block; margin-top:6px; color:var(--muted); font-size:14px;}
+.feedback .sum{display:block; margin-top:6px; font-variant-numeric:tabular-nums;}
+.praise{font-size:30px; font-weight:800; color:var(--ok); line-height:1.15; animation:pop .45s cubic-bezier(.2,1.6,.4,1);}
+.praise-sub{margin-top:4px; color:var(--ink);}
+.lvlup{margin-top:8px; font-weight:700; color:var(--accent);}
+@keyframes pop{0%{transform:scale(.6); opacity:0} 100%{transform:scale(1); opacity:1}}
+@media (prefers-reduced-motion: reduce){ .praise{animation:none} }
+
+.actions{display:flex; gap:8px; flex-wrap:wrap;}
+.btn{border:1px solid var(--line); background:var(--card); padding:9px 16px; border-radius:10px; cursor:pointer; font-weight:600;}
+.btn:hover{border-color:var(--opt-hover);}
+.btn.primary{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
+.btn.primary:hover{filter:brightness(1.08);}
+.btn.ghost{background:transparent; color:var(--muted);}
+.btn:focus-visible, .slot:focus-visible, .pop-btn:focus-visible, .tabs button:focus-visible, .seg button:focus-visible{outline:3px solid var(--accent); outline-offset:2px;}
+
+/* ---------- Strukturformel (SVG) ---------- */
+svg.mol{display:block; max-width:100%; height:auto; overflow:visible; user-select:none; -webkit-user-select:none;}
+.mol .sym{font-family:var(--font); font-size:26px; font-weight:500; fill:var(--ink); text-anchor:middle; pointer-events:none;}
+.mol .bond, .mol .lp{stroke:var(--ink); stroke-width:2.2; stroke-linecap:round;}
+.mol .bond.miss{stroke:var(--warn); stroke-width:3;}
+.mol .opt .mark{fill:none; stroke:var(--opt); stroke-width:2.6; stroke-linecap:round; transition:stroke .12s, opacity .12s;}
+.mol .opt .hit{fill:transparent; pointer-events:all; cursor:pointer;}
+.mol .opt:hover .mark{stroke:var(--opt-hover);}
+.mol .opt.dim .mark{opacity:.3;}
+.mol .opt.dim:hover .mark{opacity:1;}
+.mol .opt.sel .mark{stroke:var(--ink); stroke-width:3;}
+.mol .opt.sel.good .mark{stroke:var(--ok);}
+.mol .opt.sel.bad .mark{stroke:var(--bad);}
+.mol .opt.miss .mark{stroke:var(--warn); opacity:.75;}
+.mol .atom-hi{fill:var(--hi); opacity:0; transition:opacity .12s; pointer-events:none;}
+.mol .atom-hi.on{opacity:1;}
+.mol .lbl{font-family:var(--font); font-size:15px; font-weight:700; fill:var(--accent); text-anchor:middle; pointer-events:none;}
+.mol .lbl.good{fill:var(--ok);}
+.mol .lbl.bad{fill:var(--bad);}
+.mol .lbl.shown{fill:var(--muted);}
+.mol .ph rect{fill:var(--card); stroke:var(--accent); stroke-width:1.4; stroke-dasharray:3 2.5;}
+.mol .ph text{font-family:var(--font); font-size:13px; fill:var(--accent); font-weight:700; text-anchor:middle; pointer-events:none;}
+.mol .atom{cursor:pointer;}
+.mol .atom .hitc{fill:transparent; pointer-events:all;}
+.mol .atom .ring{fill:none; stroke:transparent; stroke-width:2;}
+.mol .atom:hover .ring{stroke:var(--opt-hover); stroke-dasharray:3 3;}
+.mol .atom.active .ring{stroke:var(--accent); stroke-dasharray:none;}
+
+/* ---------- Summenformel ---------- */
+.formula{--fs:clamp(34px, 8.5vw, 66px); display:flex; justify-content:center; align-items:flex-end; gap:2px; font-size:var(--fs); padding:6px 0;}
+.ftok{display:flex; flex-direction:column; align-items:center;}
+.ftok .frow{height:52px; display:flex; align-items:flex-end; justify-content:center; padding-bottom:8px;}
+.ftok .fglyph{height:calc(var(--fs) * 1.15); display:flex;}
+.ftok.el .fglyph{line-height:calc(var(--fs) * 1.15); font-weight:500;}
+.ftok.par .fglyph{line-height:calc(var(--fs) * 1.15); font-weight:300; color:var(--muted);}
+.ftok.sub .fglyph{font-size:calc(var(--fs) * .58); line-height:1; align-items:flex-end; padding-bottom:calc(var(--fs) * .02);}
+.ftok.sup .fglyph{font-size:calc(var(--fs) * .5); line-height:1; align-items:flex-start; padding-top:calc(var(--fs) * .04);}
+.slot{min-width:calc(var(--fs) * .86); height:40px; padding:0 6px; border:2px dashed var(--accent); border-radius:9px; background:var(--card); color:var(--accent); font-weight:800; font-size:18px; cursor:pointer; font-family:var(--font);}
+.slot:hover{background:var(--accent-weak);}
+.slot.filled{border-style:solid;}
+.slot.active{background:var(--accent-weak); box-shadow:0 0 0 3px var(--accent-weak);}
+.slot.good{border-color:var(--ok); color:var(--ok); background:var(--ok-weak); border-style:solid;}
+.slot.bad{border-color:var(--bad); color:var(--bad); background:var(--bad-weak); border-style:solid;}
+.slot.miss{border-color:var(--warn); color:var(--warn);}
+.slot.shown{border-color:var(--muted); color:var(--muted); border-style:solid;}
+.slot:disabled{cursor:default;}
+
+/* ---------- Periodensystem ---------- */
+.pse{width:100%; border-collapse:separate; border-spacing:3px; table-layout:fixed;}
+.pse th{font-size:11.5px; color:var(--muted); font-weight:700; padding:0 0 2px;}
+.pse td{background:var(--soft); border:1px solid var(--line); border-radius:7px; text-align:center; padding:4px 0 3px; transition:background .15s;}
+.pse td.empty{background:transparent; border-color:transparent;}
+.pse td .s{font-weight:700; font-size:15px; line-height:1.1;}
+.pse td .e{font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums;}
+.pse td.hl{background:var(--hi); border-color:var(--warn);}
+.pse td.hl .e{color:var(--ink); font-weight:700;}
+.pse-note{font-size:12.5px; color:var(--muted); margin:6px 0 0;}
+
+/* ---------- Hilfe ---------- */
+.help summary{cursor:pointer; margin:0; list-style:none; display:flex; align-items:center; justify-content:space-between;}
+.help summary::after{content:"▾"; color:var(--muted); font-size:14px;}
+.help[open] summary::after{content:"▴";}
+.help[open] summary{margin-bottom:10px;}
+.help ol{padding-left:20px; margin:0; font-size:14.5px;}
+.help li{margin-bottom:10px;}
+.help li:last-child{margin-bottom:0;}
+.fig{display:flex; align-items:center; gap:10px; margin:8px 0; background:var(--soft); border-radius:10px; padding:6px 10px;}
+.fig svg{flex:none;}
+.fig p{margin:0; font-size:13.5px;}
+.fbox{background:var(--accent-weak); border-radius:9px; padding:8px 10px; margin:6px 0; font-weight:700; text-align:center;}
+.example{margin-top:10px; background:var(--soft); border-radius:9px; padding:8px 10px; font-size:14px;}
+
+/* ---------- Auswahlfenster ---------- */
+#pop{position:absolute; z-index:50; background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:0 12px 34px rgba(0,0,0,.2); padding:10px;}
+#pop .pop-title{font-size:13px; color:var(--muted); margin:0 2px 8px; font-weight:600;}
+#pop .pop-grid{display:grid; grid-template-columns:repeat(6, 48px); gap:6px;}
+#pop .pop-btn{height:40px; border:1px solid var(--line); background:var(--soft); border-radius:9px; cursor:pointer; font-weight:700; font-size:15px;}
+#pop .pop-btn:hover{border-color:var(--accent); background:var(--accent-weak);}
+#pop .pop-btn.cur{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
+#pop .pop-btn.zero{grid-column:auto;}
+#pop .pop-clear{margin-top:8px; width:100%; border:0; background:transparent; color:var(--muted); cursor:pointer; font-size:13px; padding:4px;}
+#pop .pop-clear:disabled{opacity:.4; cursor:default;}
+@media (max-width: 420px){ #pop .pop-grid{grid-template-columns:repeat(4, 54px);} }
+
+#confetti{position:fixed; inset:0; pointer-events:none; z-index:100; width:100vw; height:100vh;}
+footer{max-width:1240px; margin:0 auto; padding:0 16px 24px; color:var(--muted); font-size:12.5px;}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <a class="back" href="../index.html">Übersicht</a>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">OZ</div>
+      <div><h1>Oxidationszahlen üben</h1><p>Mit Elektronegativität und Rechenregeln</p></div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Übung wählen">
+      <button role="tab" data-tab="p1">1 · Strukturformeln</button>
+      <button role="tab" data-tab="p2">2 · Summen- &amp; Salzformeln</button>
+    </nav>
+    <div class="notation">Schreibweise
+      <div class="seg" role="group" aria-label="Schreibweise der Oxidationszahlen">
+        <button data-not="roman" title="Römische Zahlen">II</button><button data-not="arabic" title="Arabische Zahlen">+2</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ================= Übung 1: Strukturformeln ================= -->
+  <section id="p1" class="layout">
+    <div class="card">
+      <div class="card-head">
+        <div class="lvl"><select id="p1-level" aria-label="Stufe wählen"></select><div class="dots" id="p1-dots"></div></div>
+        <div class="score" id="p1-score"></div>
+      </div>
+      <div class="task-title"><span class="name" id="p1-name"></span><span class="sf" id="p1-sf"></span></div>
+      <div class="steps-row">
+        <ol class="steps" id="p1-steps">
+          <li><span class="n">1</span>Bindungselektronen zuteilen</li>
+          <li><span class="n">2</span>Oxidationszahlen eintragen</li>
+        </ol>
+        <label class="switch" title="Für Fortgeschrittene: Schritt 1 (Klammern setzen) überspringen">
+          <input type="checkbox" id="p1-fast"><span class="track"><span class="thumb"></span></span>
+          <span class="sw-lbl">Ohne Klammern <small>(Profi-Modus)</small></span>
+        </label>
+      </div>
+      <div class="stage"><svg id="p1-svg" class="mol" aria-label="Strukturformel"></svg></div>
+      <div class="feedback" id="p1-fb" aria-live="polite"></div>
+      <div class="actions">
+        <button class="btn primary" id="p1-check">Prüfen</button>
+        <button class="btn primary" id="p1-next" hidden>Nächste Aufgabe →</button>
+        <button class="btn" id="p1-reset">Eingaben löschen</button>
+        <button class="btn" id="p1-solution" hidden>Lösung zeigen</button>
+        <button class="btn ghost" id="p1-skip">Überspringen</button>
+      </div>
+    </div>
+    <aside>
+      <div class="card">
+        <h2>Elektronegativität (EN)</h2>
+        <div id="p1-pse"></div>
+        <p class="pse-note">Hauptgruppen I–VIII · EN nach Pauling · gelb = kommt in der Formel vor</p>
+      </div>
+      <details class="card help" open>
+        <summary>So geht's</summary>
+        <ol>
+          <li><b>Bindungselektronen zuteilen.</b> Vergleiche bei jeder Bindung die EN der beiden Atome. Die Elektronen bekommt das Atom mit der <b>größeren</b> EN. Klicke auf die passende graue Markierung.
+            <div class="fig"><svg id="fig1" class="mol"></svg><p>Die <b>Klammer</b> umschließt die Bindung und das Atom, das die Elektronen bekommt (hier Cl).</p></div>
+            <div class="fig"><svg id="fig2" class="mol"></svg><p><b>Gleiche EN:</b> Der <b>Strich</b> in der Mitte teilt die Elektronen.</p></div>
+          </li>
+          <li><b>Oxidationszahl bestimmen.</b> Klicke auf jedes Atom.
+            <div class="fbox">OZ = Valenzelektronen − zugeteilte Elektronen</div>
+            Valenzelektronen = Nummer der Hauptgruppe. Zugeteilt sind: freie Elektronenpaare (je 2 e⁻), zugeteilte Bindungen (je Strich 2 e⁻) und geteilte Bindungen (je Strich 1 e⁻).
+          </li>
+          <li><b>Profi-Modus:</b> Mit dem Schalter „Ohne Klammern“ überspringst du Schritt 1 und trägst die Oxidationszahlen direkt ein. Die Elektronen musst du dann im Kopf zuteilen.
+          </li>
+        </ol>
+      </details>
+    </aside>
+  </section>
+
+  <!-- ================= Übung 2: Summen- und Salzformeln ================= -->
+  <section id="p2" class="layout" hidden>
+    <div class="card">
+      <div class="card-head">
+        <div class="lvl"><select id="p2-level" aria-label="Stufe wählen"></select><div class="dots" id="p2-dots"></div></div>
+        <div class="score" id="p2-score"></div>
+      </div>
+      <div class="task-title"><span class="name" id="p2-name"></span></div>
+      <div class="stage" style="min-height:230px"><div class="formula" id="p2-formula"></div></div>
+      <div class="feedback" id="p2-fb" aria-live="polite"></div>
+      <div class="actions">
+        <button class="btn primary" id="p2-check">Prüfen</button>
+        <button class="btn primary" id="p2-next" hidden>Nächste Aufgabe →</button>
+        <button class="btn" id="p2-reset">Eingaben löschen</button>
+        <button class="btn" id="p2-solution" hidden>Lösung zeigen</button>
+        <button class="btn ghost" id="p2-skip">Überspringen</button>
+      </div>
+    </div>
+    <aside>
+      <details class="card help" open>
+        <summary>Regeln (der Reihe nach anwenden)</summary>
+        <ol>
+          <li><b>Elemente</b> (z. B. Mg, Cl₂, O₂): immer <b data-oz="0"></b></li>
+          <li><b>Einatomige Ionen:</b> OZ = Ionenladung, z. B. Na⁺: <b data-oz="1"></b>, S²⁻: <b data-oz="-2"></b></li>
+          <li><b>Fluor:</b> immer <b data-oz="-1"></b></li>
+          <li><b>Metalle:</b> I. Hauptgruppe <b data-oz="1"></b>, II. Hauptgruppe <b data-oz="2"></b>, Aluminium <b data-oz="3"></b></li>
+          <li><b>Wasserstoff:</b> meist <b data-oz="1"></b>, in Metallhydriden (z. B. NaH) <b data-oz="-1"></b></li>
+          <li><b>Sauerstoff:</b> meist <b data-oz="-2"></b>, in Peroxiden (z. B. H₂O₂) <b data-oz="-1"></b>, in OF₂ <b data-oz="2"></b></li>
+          <li><b>Summe</b> aller Oxidationszahlen = 0 (Moleküle, Salze) bzw. = Ladung (Ionen). Atomanzahlen mitzählen!</li>
+        </ol>
+        <div class="example"><b>Beispiel H₂SO₄:</b> 2·(<span data-oz="1"></span>) + x + 4·(<span data-oz="-2"></span>) = 0 &nbsp;→&nbsp; x = <b data-oz="6"></b></div>
+      </details>
+      <div class="card">
+        <h2>Periodensystem (Hauptgruppen)</h2>
+        <div id="p2-pse"></div>
+        <p class="pse-note">Hauptgruppen I–VIII · EN nach Pauling · gelb = kommt in der Formel vor</p>
+      </div>
+    </aside>
+  </section>
+</main>
+<footer>Tipp: Mit der Eingabetaste wird geprüft bzw. die nächste Aufgabe gestartet.</footer>
+
+<div id="pop" hidden role="dialog" aria-label="Oxidationszahl wählen"></div>
+<canvas id="confetti"></canvas>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   1) Elektronegativitäten (Pauling, auf eine Stelle gerundet)
+      Die Werte werden für die Anzeige UND für die Kontrolle benutzt.
+   ===================================================================== */
+const EN = {
+  H:2.2,  He:null,
+  Li:1.0, Be:1.6, B:2.0,  C:2.6,  N:3.0,  O:3.4,  F:4.0,  Ne:null,
+  Na:0.9, Mg:1.3, Al:1.6, Si:1.9, P:2.2,  S:2.6,  Cl:3.2, Ar:null,
+  K:0.8,  Ca:1.0, Ga:1.8, Ge:2.0, As:2.2, Se:2.6, Br:3.0, Kr:3.0,
+  Rb:0.8, Sr:1.0, In:1.8, Sn:2.0, Sb:2.1, Te:2.1, I:2.7,  Xe:2.6
+};
+const PSE_ROWS = [
+  ['H', null, null, null, null, null, null, 'He'],
+  ['Li','Be','B','C','N','O','F','Ne'],
+  ['Na','Mg','Al','Si','P','S','Cl','Ar'],
+  ['K','Ca','Ga','Ge','As','Se','Br','Kr'],
+  ['Rb','Sr','In','Sn','Sb','Te','I','Xe']
+];
+const GROUP_ROMAN = ['I','II','III','IV','V','VI','VII','VIII'];
+const VALENCE = {};   // Valenzelektronen = Nummer der Hauptgruppe
+PSE_ROWS.forEach(row => row.forEach((s, g) => { if (s) VALENCE[s] = (s === 'He') ? 2 : g + 1; }));
+
+/* =====================================================================
+   2) Übung 1 – Strukturformeln
+      atoms: [Element, x, y]  (Raster: 1 = eine Bindungslänge, y zeigt nach unten)
+      bonds: "0-1" Einfach-, "0=1" Doppel-, "0#1" Dreifachbindung (Atom-Nummern)
+      Freie Elektronenpaare, Lösungen und Oxidationszahlen werden automatisch berechnet.
+   ===================================================================== */
+function M(name, formula, atoms, bonds){
+  return {
+    name, formula,
+    atoms: atoms.map(([el, x, y]) => ({ el, x, y })),
+    bonds: bonds.trim().split(/\s+/).map(s => {
+      const m = /^(\d+)([-=#])(\d+)$/.exec(s);
+      if (!m) throw new Error('Bindung nicht lesbar: ' + s + ' (' + name + ')');
+      return { a: +m[1], b: +m[3], order: { '-': 1, '=': 2, '#': 3 }[m[2]] };
+    })
+  };
+}
+function alkane(n){            // unverzweigtes Alkan mit n C-Atomen
+  const atoms = [], bonds = [];
+  for (let i = 0; i < n; i++) atoms.push(['C', i, 0]);
+  for (let i = 0; i < n - 1; i++) bonds.push(i + '-' + (i + 1));
+  const H = (c, x, y) => { atoms.push(['H', x, y]); bonds.push(c + '-' + (atoms.length - 1)); };
+  H(0, -1, 0);
+  for (let i = 0; i < n; i++) { H(i, i, -1); H(i, i, 1); }
+  H(n - 1, n, 0);
+  return [atoms, bonds.join(' ')];
+}
+
+const P1_LEVELS = [
+  { name: 'Einfache Moleküle', count: 3, items: [
+    M('Wasserstoff', 'H₂', [['H',0,0],['H',1,0]], '0-1'),
+    M('Chlor', 'Cl₂', [['Cl',0,0],['Cl',1.1,0]], '0-1'),
+    M('Chlorwasserstoff', 'HCl', [['H',0,0],['Cl',1,0]], '0-1'),
+    M('Fluorwasserstoff', 'HF', [['H',0,0],['F',1,0]], '0-1'),
+    M('Wasser', 'H₂O', [['O',0,0],['H',-0.8,0.6],['H',0.8,0.6]], '0-1 0-2'),
+    M('Ammoniak', 'NH₃', [['N',0,0],['H',-1,0],['H',1,0],['H',0,1]], '0-1 0-2 0-3'),
+    M('Methan', 'CH₄', [['C',0,0],['H',0,-1],['H',1,0],['H',0,1],['H',-1,0]], '0-1 0-2 0-3 0-4'),
+  ]},
+  { name: 'Alkane', count: 2, items: [
+    M('Ethan', 'C₂H₆', ...alkane(2)),
+    M('Propan', 'C₃H₈', ...alkane(3)),
+    M('Butan', 'C₄H₁₀', ...alkane(4)),
+  ]},
+  { name: 'Halogenalkane', count: 3, items: [
+    M('Chlormethan', 'CH₃Cl', [['C',0,0],['Cl',1,0],['H',-1,0],['H',0,-1],['H',0,1]], '0-1 0-2 0-3 0-4'),
+    M('Brommethan', 'CH₃Br', [['C',0,0],['Br',1,0],['H',-1,0],['H',0,-1],['H',0,1]], '0-1 0-2 0-3 0-4'),
+    M('Fluormethan', 'CH₃F', [['C',0,0],['F',1,0],['H',-1,0],['H',0,-1],['H',0,1]], '0-1 0-2 0-3 0-4'),
+    M('Dichlormethan', 'CH₂Cl₂', [['C',0,0],['Cl',1,0],['Cl',0,1],['H',-1,0],['H',0,-1]], '0-1 0-2 0-3 0-4'),
+    M('Trichlormethan', 'CHCl₃', [['C',0,0],['H',0,-1],['Cl',-1,0],['Cl',1,0],['Cl',0,1]], '0-1 0-2 0-3 0-4'),
+    M('Tetrachlormethan', 'CCl₄', [['C',0,0],['Cl',0,-1],['Cl',-1,0],['Cl',1,0],['Cl',0,1]], '0-1 0-2 0-3 0-4'),
+    M('Dichlordifluormethan', 'CCl₂F₂', [['C',0,0],['F',0,-1],['Cl',-1,0],['Cl',1,0],['F',0,1]], '0-1 0-2 0-3 0-4'),
+    M('Chlorethan', 'C₂H₅Cl', [['C',0,0],['C',1,0],['Cl',2,0],['H',-1,0],['H',0,-1],['H',0,1],['H',1,-1],['H',1,1]],
+      '0-1 1-2 0-3 0-4 0-5 1-6 1-7'),
+    M('1,2-Dichlorethan', 'C₂H₄Cl₂', [['Cl',-1,0],['C',0,0],['C',1,0],['Cl',2,0],['H',0,-1],['H',0,1],['H',1,-1],['H',1,1]],
+      '0-1 1-2 2-3 1-4 1-5 2-6 2-7'),
+  ]},
+  { name: 'Alkohole, Ether & Amine', count: 3, items: [
+    M('Methanol', 'CH₃OH', [['C',0,0],['O',1,0],['H',2,0],['H',-1,0],['H',0,-1],['H',0,1]], '0-1 1-2 0-3 0-4 0-5'),
+    M('Ethanol', 'C₂H₅OH', [['C',0,0],['C',1,0],['O',2,0],['H',3,0],['H',-1,0],['H',0,-1],['H',0,1],['H',1,-1],['H',1,1]],
+      '0-1 1-2 2-3 0-4 0-5 0-6 1-7 1-8'),
+    M('Dimethylether', 'CH₃OCH₃', [['C',0,0],['O',1,0],['C',2,0],['H',-1,0],['H',0,-1],['H',0,1],['H',2,-1],['H',2,1],['H',3,0]],
+      '0-1 1-2 0-3 0-4 0-5 2-6 2-7 2-8'),
+    M('Methylamin', 'CH₃NH₂', [['C',0,0],['N',1,0],['H',2,0],['H',1,1],['H',-1,0],['H',0,-1],['H',0,1]], '0-1 1-2 1-3 0-4 0-5 0-6'),
+    M('Propan-2-ol', 'CH₃CH(OH)CH₃', [['C',0,0],['C',1,0],['C',2,0],['O',1,1],['H',1,2],['H',-1,0],['H',0,-1],['H',0,1],['H',1,-1],['H',2,-1],['H',2,1],['H',3,0]],
+      '0-1 1-2 1-3 3-4 0-5 0-6 0-7 1-8 2-9 2-10 2-11'),
+    M('Ethan-1,2-diol (Glykol)', 'HOCH₂CH₂OH', [['H',-2,0],['O',-1,0],['C',0,0],['C',1,0],['O',2,0],['H',3,0],['H',0,-1],['H',0,1],['H',1,-1],['H',1,1]],
+      '0-1 1-2 2-3 3-4 4-5 2-6 2-7 3-8 3-9'),
+  ]},
+  { name: 'Doppel- & Dreifachbindungen', count: 3, items: [
+    M('Sauerstoff', 'O₂', [['O',0,0],['O',1,0]], '0=1'),
+    M('Stickstoff', 'N₂', [['N',0,0],['N',1,0]], '0#1'),
+    M('Ethen', 'C₂H₄', [['C',0,0],['C',1,0],['H',-0.6,-0.8],['H',-0.6,0.8],['H',1.6,-0.8],['H',1.6,0.8]], '0=1 0-2 0-3 1-4 1-5'),
+    M('Ethin', 'C₂H₂', [['H',-1,0],['C',0,0],['C',1,0],['H',2,0]], '0-1 1#2 2-3'),
+    M('Kohlenstoffdioxid', 'CO₂', [['O',-1,0],['C',0,0],['O',1,0]], '0=1 1=2'),
+    M('Blausäure (Cyanwasserstoff)', 'HCN', [['H',-1,0],['C',0,0],['N',1,0]], '0-1 1#2'),
+    M('Propen', 'C₃H₆', [['C',0,0],['C',1,0],['C',2,0],['H',-0.6,-0.8],['H',-0.6,0.8],['H',1,1],['H',2,-1],['H',2,1],['H',3,0]],
+      '0=1 1-2 0-3 0-4 1-5 2-6 2-7 2-8'),
+  ]},
+  { name: 'Aldehyde, Ketone & Carbonsäuren', count: 3, items: [
+    M('Methanal (Formaldehyd)', 'HCHO', [['C',0,0],['O',1,0],['H',-0.6,-0.8],['H',-0.6,0.8]], '0=1 0-2 0-3'),
+    M('Ethanal (Acetaldehyd)', 'CH₃CHO', [['C',0,0],['C',1,0],['O',1,-1],['H',2,0],['H',-1,0],['H',0,-1],['H',0,1]], '0-1 1=2 1-3 0-4 0-5 0-6'),
+    M('Propanon (Aceton)', 'CH₃COCH₃', [['C',0,0],['C',1,0],['C',2,0],['O',1,-1],['H',-1,0],['H',0,-1],['H',0,1],['H',2,-1],['H',2,1],['H',3,0]],
+      '0-1 1-2 1=3 0-4 0-5 0-6 2-7 2-8 2-9'),
+    M('Methansäure (Ameisensäure)', 'HCOOH', [['C',0,0],['O',0,-1],['O',1,0],['H',2,0],['H',-1,0]], '0=1 0-2 2-3 0-4'),
+    M('Ethansäure (Essigsäure)', 'CH₃COOH', [['C',0,0],['C',1,0],['O',1,-1],['O',2,0],['H',3,0],['H',-1,0],['H',0,-1],['H',0,1]],
+      '0-1 1=2 1-3 3-4 0-5 0-6 0-7'),
+    M('Kohlensäure', 'H₂CO₃', [['C',0,0],['O',0,-1],['O',-1,0],['O',1,0],['H',-2,0],['H',2,0]], '0=1 0-2 0-3 2-4 3-5'),
+    M('Harnstoff', 'CO(NH₂)₂', [['C',0,0],['O',0,-1],['N',-1,0],['N',1,0],['H',-2,0],['H',-1,1],['H',2,0],['H',1,1]],
+      '0=1 0-2 0-3 2-4 2-5 3-6 3-7'),
+  ]},
+  { name: 'Knifflige Fälle', count: 3, items: [
+    M('Wasserstoffperoxid', 'H₂O₂', [['H',-1,0],['O',0,0],['O',1,0],['H',2,0]], '0-1 1-2 2-3'),
+    M('Sauerstoffdifluorid', 'OF₂', [['O',0,0],['F',-0.8,0.6],['F',0.8,0.6]], '0-1 0-2'),
+    M('Hypochlorige Säure', 'HOCl', [['H',-1,0],['O',0,0],['Cl',1,0]], '0-1 1-2'),
+    M('Dichloroxid', 'Cl₂O', [['O',0,0],['Cl',-0.85,0.6],['Cl',0.85,0.6]], '0-1 0-2'),
+    M('Salpetrige Säure', 'HNO₂', [['H',-1,0],['O',0,0],['N',1,0],['O',1.6,-0.8]], '0-1 1-2 2=3'),
+    M('Hydrazin', 'N₂H₄', [['N',0,0],['N',1,0],['H',-1,0],['H',0,1],['H',2,0],['H',1,1]], '0-1 0-2 0-3 1-4 1-5'),
+    M('Hydroxylamin', 'NH₂OH', [['N',0,0],['O',1,0],['H',2,0],['H',-1,0],['H',0,1]], '0-1 1-2 0-3 0-4'),
+    M('Ethandisäure (Oxalsäure)', 'HOOC–COOH', [['C',0,0],['C',1,0],['O',0,-1],['O',-1,0],['H',-2,0],['O',1,1],['O',2,0],['H',3,0]],
+      '0-1 0=2 0-3 3-4 1=5 1-6 6-7'),
+    M('Chlorethansäure (Chloressigsäure)', 'ClCH₂COOH', [['Cl',-1,0],['C',0,0],['C',1,0],['O',1,-1],['O',2,0],['H',3,0],['H',0,-1],['H',0,1]],
+      '0-1 1-2 2=3 2-4 4-5 1-6 1-7'),
+    M('Glycin (Aminoethansäure)', 'H₂NCH₂COOH', [['N',-1,0],['H',-2,0],['H',-1,1],['C',0,0],['H',0,-1],['H',0,1],['C',1,0],['O',1,-1],['O',2,0],['H',3,0]],
+      '0-1 0-2 0-3 3-4 3-5 3-6 6=7 6-8 8-9'),
+  ]},
+];
+
+/* =====================================================================
+   3) Übung 2 – Summen- und Salzformeln
+      [Formel, Name, Oxidationszahlen in der Reihenfolge der Elementsymbole]
+      Ladung mit ^ :  "SO4^2-", "NH4^+".  Klammern: "Al2(SO4)3"
+      Jede Stufe mischt mehrere Aufgabenarten (Elemente, Ionen, Oxide, Säuren, Salze …).
+      Innerhalb einer Stufe kommen die Arten abwechselnd dran – nie zwei gleiche hintereinander.
+   ===================================================================== */
+function L2(name, count, groups){
+  const items = [];
+  for (const kind in groups) groups[kind].forEach(([f, n, oz]) => items.push([f, n, oz, kind]));
+  return { name, count, items };
+}
+const P2_LEVELS = [
+  L2('Einstieg', 4, {
+    'Element': [
+      ['Mg','Magnesium',[0]], ['Cl2','Chlor',[0]], ['O2','Sauerstoff',[0]], ['Na','Natrium',[0]], ['Fe','Eisen',[0]],
+      ['N2','Stickstoff',[0]], ['H2','Wasserstoff',[0]], ['Cu','Kupfer',[0]], ['Al','Aluminium',[0]],
+    ],
+    'Einatomiges Ion': [
+      ['Na^+','Natrium-Ion',[1]], ['K^+','Kalium-Ion',[1]], ['Cl^-','Chlorid-Ion',[-1]], ['Br^-','Bromid-Ion',[-1]],
+      ['Mg^2+','Magnesium-Ion',[2]], ['Ca^2+','Calcium-Ion',[2]], ['Al^3+','Aluminium-Ion',[3]], ['S^2-','Sulfid-Ion',[-2]],
+      ['O^2-','Oxid-Ion',[-2]], ['Fe^3+','Eisen(III)-Ion',[3]], ['Fe^2+','Eisen(II)-Ion',[2]], ['Cu^2+','Kupfer(II)-Ion',[2]],
+    ],
+    'Einfache Verbindung': [
+      ['H2O','Wasser',[1,-2]], ['HCl','Chlorwasserstoff',[1,-1]], ['HF','Fluorwasserstoff',[1,-1]], ['NaCl','Natriumchlorid',[1,-1]],
+      ['MgO','Magnesiumoxid',[2,-2]], ['CaCl2','Calciumchlorid',[2,-1]], ['KBr','Kaliumbromid',[1,-1]], ['LiF','Lithiumfluorid',[1,-1]],
+      ['CaO','Calciumoxid',[2,-2]], ['Na2O','Natriumoxid',[1,-2]], ['K2S','Kaliumsulfid',[1,-2]], ['MgCl2','Magnesiumchlorid',[2,-1]],
+    ],
+  }),
+  L2('Grundlagen', 4, {
+    'Element': [
+      ['S8','Schwefel',[0]], ['P4','Weißer Phosphor',[0]], ['O3','Ozon',[0]], ['Br2','Brom',[0]], ['I2','Iod',[0]],
+      ['C','Kohlenstoff (Graphit)',[0]],
+    ],
+    'Ion': [
+      ['OH^-','Hydroxid-Ion',[-2,1]], ['NH4^+','Ammonium-Ion',[-3,1]], ['H3O^+','Oxonium-Ion',[1,-2]],
+      ['CO3^2-','Carbonat-Ion',[4,-2]], ['NO3^-','Nitrat-Ion',[5,-2]], ['SO4^2-','Sulfat-Ion',[6,-2]],
+    ],
+    'Nichtmetallverbindung': [
+      ['CH4','Methan',[-4,1]], ['NH3','Ammoniak',[-3,1]], ['H2S','Schwefelwasserstoff',[1,-2]], ['HBr','Bromwasserstoff',[1,-1]],
+      ['CO2','Kohlenstoffdioxid',[4,-2]], ['CO','Kohlenstoffmonooxid',[2,-2]], ['SO2','Schwefeldioxid',[4,-2]],
+      ['NO','Stickstoffmonooxid',[2,-2]], ['NO2','Stickstoffdioxid',[4,-2]], ['CCl4','Tetrachlormethan',[4,-1]], ['SiO2','Siliciumdioxid',[4,-2]],
+    ],
+    'Metallverbindung': [
+      ['AlCl3','Aluminiumchlorid',[3,-1]], ['Al2O3','Aluminiumoxid',[3,-2]], ['CuO','Kupfer(II)-oxid',[2,-2]], ['FeO','Eisen(II)-oxid',[2,-2]],
+      ['FeCl2','Eisen(II)-chlorid',[2,-1]], ['CuCl2','Kupfer(II)-chlorid',[2,-1]], ['Li2O','Lithiumoxid',[1,-2]],
+    ],
+  }),
+  L2('Mittel', 4, {
+    'Oxid/Halogenid': [
+      ['SO3','Schwefeltrioxid',[6,-2]], ['N2O','Distickstoffmonooxid (Lachgas)',[1,-2]], ['N2O5','Distickstoffpentaoxid',[5,-2]],
+      ['Fe2O3','Eisen(III)-oxid',[3,-2]], ['FeCl3','Eisen(III)-chlorid',[3,-1]], ['Cu2O','Kupfer(I)-oxid',[1,-2]],
+      ['MnO2','Mangan(IV)-oxid (Braunstein)',[4,-2]], ['P4O10','Tetraphosphordecaoxid',[5,-2]], ['PCl3','Phosphortrichlorid',[3,-1]],
+      ['PCl5','Phosphorpentachlorid',[5,-1]], ['SF6','Schwefelhexafluorid',[6,-1]], ['Cl2O7','Dichlorheptaoxid',[7,-2]], ['C2H6','Ethan',[-3,1]],
+    ],
+    'Ion': [
+      ['NO2^-','Nitrit-Ion',[3,-2]], ['SO3^2-','Sulfit-Ion',[4,-2]], ['PO4^3-','Phosphat-Ion',[5,-2]], ['ClO^-','Hypochlorit-Ion',[1,-2]],
+      ['ClO3^-','Chlorat-Ion',[5,-2]], ['HCO3^-','Hydrogencarbonat-Ion',[1,4,-2]],
+    ],
+    'Säure/Base': [
+      ['H2SO4','Schwefelsäure',[1,6,-2]], ['HNO3','Salpetersäure',[1,5,-2]], ['H2CO3','Kohlensäure',[1,4,-2]],
+      ['H3PO4','Phosphorsäure',[1,5,-2]], ['HClO','Hypochlorige Säure',[1,1,-2]], ['NaOH','Natriumhydroxid',[1,-2,1]], ['KOH','Kaliumhydroxid',[1,-2,1]],
+    ],
+    'Salz': [
+      ['Na2SO4','Natriumsulfat',[1,6,-2]], ['KNO3','Kaliumnitrat',[1,5,-2]], ['CaCO3','Calciumcarbonat',[2,4,-2]],
+      ['Na2CO3','Natriumcarbonat',[1,4,-2]], ['MgSO4','Magnesiumsulfat',[2,6,-2]], ['NaNO2','Natriumnitrit',[1,3,-2]],
+      ['K2SO3','Kaliumsulfit',[1,4,-2]], ['Na3PO4','Natriumphosphat',[1,5,-2]],
+    ],
+  }),
+  L2('Fortgeschritten', 4, {
+    'Sonderfall (Peroxid, Hydrid, OF₂)': [
+      ['H2O2','Wasserstoffperoxid',[1,-1]], ['Na2O2','Natriumperoxid',[1,-1]], ['BaO2','Bariumperoxid',[2,-1]],
+      ['NaH','Natriumhydrid',[1,-1]], ['LiH','Lithiumhydrid',[1,-1]], ['CaH2','Calciumhydrid',[2,-1]], ['MgH2','Magnesiumhydrid',[2,-1]],
+      ['OF2','Sauerstoffdifluorid',[2,-1]], ['O2^2-','Peroxid-Ion',[-1]],
+    ],
+    'Ion': [
+      ['ClO4^-','Perchlorat-Ion',[7,-2]], ['MnO4^-','Permanganat-Ion',[7,-2]], ['CrO4^2-','Chromat-Ion',[6,-2]],
+      ['Cr2O7^2-','Dichromat-Ion',[6,-2]], ['HSO4^-','Hydrogensulfat-Ion',[1,6,-2]],
+    ],
+    'Säure/Base': [
+      ['H2SO3','Schweflige Säure',[1,4,-2]], ['HNO2','Salpetrige Säure',[1,3,-2]], ['HClO4','Perchlorsäure',[1,7,-2]],
+      ['HClO3','Chlorsäure',[1,5,-2]], ['Ca(OH)2','Calciumhydroxid',[2,-2,1]], ['Mg(OH)2','Magnesiumhydroxid',[2,-2,1]],
+      ['Al(OH)3','Aluminiumhydroxid',[3,-2,1]], ['Ba(OH)2','Bariumhydroxid',[2,-2,1]],
+    ],
+    'Salz': [
+      ['CuSO4','Kupfer(II)-sulfat',[2,6,-2]], ['KClO3','Kaliumchlorat',[1,5,-2]], ['NaClO','Natriumhypochlorit',[1,1,-2]],
+      ['NaHCO3','Natriumhydrogencarbonat',[1,1,4,-2]], ['AgNO3','Silbernitrat',[1,5,-2]], ['NH4Cl','Ammoniumchlorid',[-3,1,-1]],
+      ['FeSO4','Eisen(II)-sulfat',[2,6,-2]], ['KMnO4','Kaliumpermanganat',[1,7,-2]],
+    ],
+  }),
+  L2('Profi', 5, {
+    'Chromat/Perchlorat': [
+      ['K2CrO4','Kaliumchromat',[1,6,-2]], ['K2Cr2O7','Kaliumdichromat',[1,6,-2]], ['Na2Cr2O7','Natriumdichromat',[1,6,-2]],
+      ['NaClO4','Natriumperchlorat',[1,7,-2]],
+    ],
+    'Salz mit Klammern': [
+      ['Al2(SO4)3','Aluminiumsulfat',[3,6,-2]], ['Fe2(SO4)3','Eisen(III)-sulfat',[3,6,-2]], ['Fe(NO3)3','Eisen(III)-nitrat',[3,5,-2]],
+      ['Ca3(PO4)2','Calciumphosphat',[2,5,-2]], ['Cu(NO3)2','Kupfer(II)-nitrat',[2,5,-2]], ['Mg3(PO4)2','Magnesiumphosphat',[2,5,-2]],
+      ['Ca(ClO)2','Calciumhypochlorit',[2,1,-2]], ['Pb(NO3)2','Blei(II)-nitrat',[2,5,-2]], ['Ba(NO3)2','Bariumnitrat',[2,5,-2]],
+      ['KAl(SO4)2','Kaliumaluminiumsulfat (Alaun)',[1,3,6,-2]],
+    ],
+    'Ammoniumsalz': [
+      ['(NH4)2SO4','Ammoniumsulfat',[-3,1,6,-2]], ['NH4NO3','Ammoniumnitrat',[-3,1,5,-2]],
+      ['(NH4)2Cr2O7','Ammoniumdichromat',[-3,1,6,-2]], ['NH4HCO3','Ammoniumhydrogencarbonat',[-3,1,1,4,-2]],
+    ],
+    'Hydrogensalz & Co.': [
+      ['KHSO4','Kaliumhydrogensulfat',[1,1,6,-2]], ['KHCO3','Kaliumhydrogencarbonat',[1,1,4,-2]],
+      ['Na2HPO4','Dinatriumhydrogenphosphat',[1,1,5,-2]], ['NaH2PO4','Natriumdihydrogenphosphat',[1,1,5,-2]],
+      ['LiAlH4','Lithiumaluminiumhydrid',[1,3,-1]],
+    ],
+  }),
+];
+
+const PRAISE = ['Gut gemacht!', 'Nice!', 'Super!', 'Klasse!', 'Stark!', 'Perfekt!', 'Spitze!', 'Bravo!', 'Weiter so!',
+  'Hervorragend!', 'Sehr gut!', 'Top!', 'Genial!', 'Richtig stark!', 'Läuft bei dir!', 'Volltreffer!', 'Ausgezeichnet!'];
+
+/* =====================================================================
+   4) Hilfsfunktionen, Einstellungen, Speichern
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const SVGNS = 'http://www.w3.org/2000/svg';
+function sv(tag, attrs, parent){
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function hx(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const MINUS = '−';
+const ROMAN = ['0','I','II','III','IV','V','VI','VII','VIII'];
+
+const STORE_KEY = 'oxidationszahlen-ueben-v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (e) { saved = {}; }
+const settings = { notation: saved.notation === 'arabic' ? 'arabic' : 'roman', tab: saved.tab === 'p2' ? 'p2' : 'p1', fast: saved.fast === true };
+
+function fmtOZ(v){
+  if (v === null || v === undefined) return '?';
+  if (v === 0) return '0';
+  const a = Math.abs(v);
+  if (settings.notation === 'roman') return (v < 0 ? MINUS : '') + ROMAN[a];     // römisch: positive Zahlen ohne „+“
+  return (v > 0 ? '+' : MINUS) + String(a);
+}
+const fmtNum = v => v === 0 ? '0' : (v > 0 ? '+' : MINUS) + Math.abs(v);
+const fmtEN = x => x == null ? '–' : x.toFixed(1).replace('.', ',');
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+
+function makeProgress(saved){
+  const P = Object.assign({ level: 0, inLevel: 0, solved: 0, perfect: 0, streak: 0 }, saved || {});
+  P.queue = []; P.queueKey = null; P.cur = null;
+  return P;
+}
+const P1 = makeProgress(saved.p1);
+const P2 = makeProgress(saved.p2v === 2 ? saved.p2 : Object.assign({}, saved.p2, { level: 0, inLevel: 0 }));
+[[P1, P1_LEVELS], [P2, P2_LEVELS]].forEach(([P, L]) => {
+  if (P.level !== 'mix' && !(Number.isInteger(P.level) && P.level >= 0 && P.level < L.length)) { P.level = 0; P.inLevel = 0; }
+});
+function save(){
+  const snap = P => ({ level: P.level, inLevel: P.inLevel, solved: P.solved, perfect: P.perfect, streak: P.streak });
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ notation: settings.notation, tab: settings.tab, fast: settings.fast, p1: snap(P1), p2: snap(P2), p2v: 2 })); } catch (e) {}
+}
+
+/* Reihenfolge der Aufgaben: Aufgabenarten (4. Eintrag bei Übung 2) reihum abwechseln, sonst einfach mischen */
+function buildQueue(pool, plain){
+  const byKind = new Map();
+  pool.forEach(it => {
+    const k = (!plain && Array.isArray(it) && it[3]) || '-';
+    if (!byKind.has(k)) byKind.set(k, []);
+    byKind.get(k).push(it);
+  });
+  const groups = [...byKind.values()].map(g => shuffle(g.slice()));
+  const order = []; let last = -1;
+  while (groups.some(g => g.length)) {
+    const round = shuffle(groups.map((g, i) => i).filter(i => groups[i].length));
+    if (round.length > 1 && round[0] === last) round.push(round.shift());
+    round.forEach(i => order.push(groups[i].pop()));
+    last = round[round.length - 1];
+  }
+  return order.reverse();          // pop() nimmt die erste Aufgabe
+}
+/* Nächste Aufgabe aus der aktuellen Stufe (ohne direkte Wiederholung) */
+function pickItem(P, LEVELS){
+  const key = String(P.level);
+  if (!P.queue.length || P.queueKey !== key) {
+    const pool = P.level === 'mix' ? LEVELS.slice(1).flatMap(l => l.items) : LEVELS[P.level].items;
+    P.queue = buildQueue(pool, P.level === 'mix'); P.queueKey = key;
+    if (P.queue.length > 1 && P.queue[P.queue.length - 1] === P.cur) P.queue.unshift(P.queue.pop());
+  }
+  P.cur = P.queue.pop();
+  return P.cur;
+}
+/* Nach einer gelösten Aufgabe: Fortschritt in der Stufe, ggf. Stufe erhöhen */
+function advance(P, LEVELS){
+  if (P.level === 'mix') return '';
+  P.inLevel++;
+  if (P.inLevel >= LEVELS[P.level].count) {
+    if (P.level < LEVELS.length - 1) {
+      P.level++; P.inLevel = 0; P.queue = [];
+      return '⭐ Stufe ' + P.level + ' geschafft! Weiter mit Stufe ' + (P.level + 1) + ': ' + LEVELS[P.level].name + '.';
+    }
+    P.level = 'mix'; P.inLevel = 0; P.queue = [];
+    return '🏆 Alle Stufen geschafft! Ab jetzt kommen gemischte Aufgaben aus allen Stufen.';
+  }
+  return '';
+}
+function fillLevelSelect(sel, LEVELS){
+  sel.innerHTML = '';
+  LEVELS.forEach((L, i) => { const o = hx('option', null, 'Stufe ' + (i + 1) + ' · ' + L.name); o.value = String(i); sel.appendChild(o); });
+  const o = hx('option', null, 'Mix · alle Stufen'); o.value = 'mix'; sel.appendChild(o);
+}
+function renderHead(P, LEVELS, sel, dots, score){
+  sel.value = String(P.level);
+  dots.innerHTML = '';
+  if (P.level !== 'mix') {
+    const n = LEVELS[P.level].count;
+    for (let i = 0; i < n; i++) { const d = hx('i'); if (i < P.inLevel) d.className = 'on'; dots.appendChild(d); }
+    dots.appendChild(hx('span', null, P.inLevel + '/' + n));
+    dots.title = 'Gelöste Aufgaben in dieser Stufe';
+  }
+  score.innerHTML = '<span>✓ <b>' + P.solved + '</b> gelöst</span><span>★ <b>' + P.perfect + '</b> fehlerfrei</span>' +
+    (P.streak >= 2 ? '<span>🔥 <b>' + P.streak + '</b> in Folge</span>' : '');
+}
+function setFb(box, type, html){ box.className = 'feedback ' + type; box.innerHTML = html; }
+let lastPraise = '';
+function praiseHtml(perfect, lvlMsg, streak, extra){
+  let p; do { p = PRAISE[Math.floor(Math.random() * PRAISE.length)]; } while (p === lastPraise);
+  lastPraise = p;
+  let sub = perfect ? 'Fehlerfrei gelöst!' : 'Alles richtig!';
+  if (perfect && streak >= 3) sub += ' 🔥 ' + streak + ' Aufgaben in Folge fehlerfrei.';
+  return '<div class="praise">' + p + '</div><div class="praise-sub">' + sub + (extra ? ' ' + extra : '') + '</div>' +
+    (lvlMsg ? '<div class="lvlup">' + lvlMsg + '</div>' : '');
+}
+
+/* =====================================================================
+   5) Geometrie: freie Elektronenpaare, Beschriftung, Zeichnung
+   ===================================================================== */
+const S = 80;                                   // Pixel pro Rastereinheit
+const OFFS = { 1: [0], 2: [-4.5, 4.5], 3: [-7, 0, 7] };
+const glyph = sym => sym.length > 1 ? { hw: 16, hh: 10 } : { hw: 9.5, hh: 10 };
+const rad = d => d * Math.PI / 180;
+function ellR(a, b, t){ const c = Math.cos(t), s = Math.sin(t); return a * b / Math.sqrt((b * c) * (b * c) + (a * s) * (a * s)); }
+function angDiff(a, b){ let d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
+
+/* Freie Elektronenpaare so verteilen, dass sie maximalen Abstand zu Bindungen und zueinander haben */
+function placeLP(bondAngs, n){
+  if (n <= 0) return [];
+  const cands = []; for (let a = 0; a < 360; a += 15) cands.push(a);
+  let best = null, bestE = Infinity;
+  const chosen = [];
+  const rec = start => {
+    if (chosen.length === n) {
+      let E = 0;
+      for (const c of chosen) for (const b of bondAngs) { const d = Math.max(angDiff(c, b), 1); E += 1 / (d * d); }
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const d = Math.max(angDiff(chosen[i], chosen[j]), 1); E += 1 / (d * d); }
+      for (const c of chosen) if (c % 90 !== 0) E += (c % 45 === 0 ? 1e-7 : 3e-7);
+      if (E < bestE - 1e-12) { bestE = E; best = chosen.slice(); }
+      return;
+    }
+    for (let k = start; k < cands.length; k++) { chosen.push(cands[k]); rec(k + 1); chosen.pop(); }
+  };
+  rec(0);
+  return best;
+}
+/* Platz für die Oxidationszahl: bevorzugt oberhalb des Atoms */
+function placeLabel(angs){
+  const gap = a => angs.length ? Math.min(...angs.map(b => angDiff(a, b))) : 180;
+  if (gap(270) >= 75) return 270;
+  const cands = [270, 315, 225, 90, 0, 180, 45, 135];
+  let best = 270, bs = -1;
+  for (const c of cands) {
+    const s = Math.min(gap(c), 100) + (c === 270 ? 10 : (c === 315 || c === 225) ? 5 : 0);
+    if (s > bs) { bs = s; best = c; }
+  }
+  return best;
+}
+function prepare(mol){
+  if (mol._p) return mol._p;
+  const atoms = mol.atoms.map((a, i) => Object.assign({ i, px: a.x * S, py: a.y * S, nb: [] }, a, glyph(a.el)));
+  const bonds = mol.bonds.map((b, i) => {
+    const A = atoms[b.a], B = atoms[b.b];
+    const ang = (Math.atan2(B.py - A.py, B.px - A.px) * 180 / Math.PI + 360) % 360;
+    A.nb.push({ bond: i, ang, order: b.order });
+    B.nb.push({ bond: i, ang: (ang + 180) % 360, order: b.order });
+    const ea = EN[A.el], eb = EN[B.el];
+    const correct = Math.abs(ea - eb) < 1e-9 ? 'split' : (ea > eb ? 'a' : 'b');   // a/b = Atom, das die Elektronen bekommt
+    return Object.assign({ i, correct }, b);
+  });
+  atoms.forEach(A => {
+    const sum = A.nb.reduce((s, n) => s + n.order, 0);
+    A.lp = (VALENCE[A.el] - sum) / 2;
+    A.lpAng = placeLP(A.nb.map(n => n.ang), A.lp);
+    A.lblAng = placeLabel(A.nb.map(n => n.ang).concat(A.lpAng));
+    const t = rad(A.lblAng);
+    const r = ellR(A.hw + 24, A.hh + 21, t) + (A.lblAng % 90 !== 0 ? 4 : 0);
+    A.lx = A.px + Math.cos(t) * r; A.ly = A.py + Math.sin(t) * r;
+    let got = 2 * A.lp;
+    A.nb.forEach(n => {
+      const b = bonds[n.bond];
+      if (b.correct === 'split') got += b.order;
+      else if ((b.correct === 'a') === (b.a === A.i)) got += 2 * b.order;
+    });
+    A.got = got; A.oz = VALENCE[A.el] - got;
+  });
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const add = (x, y, rx, ry) => { x0 = Math.min(x0, x - rx); x1 = Math.max(x1, x + rx); y0 = Math.min(y0, y - ry); y1 = Math.max(y1, y + ry); };
+  atoms.forEach(A => {
+    add(A.px, A.py, A.hw + 10, A.hh + 10);
+    A.lpAng.forEach(a => { const t = rad(a), r = ellR(A.hw + 6, A.hh + 5, t); add(A.px + Math.cos(t) * r, A.py + Math.sin(t) * r, 9, 9); });
+    add(A.lx, A.ly, 20, 13);
+  });
+  const pad = 8;
+  mol._p = { atoms, bonds, vb: [x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad] };
+  return mol._p;
+}
+function bondGeom(P, b){
+  const A = P.atoms[b.a], B = P.atoms[b.b];
+  const dx = B.px - A.px, dy = B.py - A.py, L = Math.hypot(dx, dy);
+  const u = { x: dx / L, y: dy / L }, n = { x: -u.y, y: u.x };
+  const t = Math.atan2(dy, dx);
+  const ra = ellR(A.hw + 4, A.hh + 3, t), rb = ellR(B.hw + 4, B.hh + 3, t);
+  const s = { x: A.px + u.x * ra, y: A.py + u.y * ra }, e = { x: B.px - u.x * rb, y: B.py - u.y * rb };
+  const pa = { x: A.px + u.x * (ra + 5), y: A.py + u.y * (ra + 5) };
+  const pb = { x: B.px - u.x * (rb + 5), y: B.py - u.y * (rb + 5) };
+  const pm = { x: (s.x + e.x) / 2, y: (s.y + e.y) / 2 };
+  return { u, n, s, e, pa, pb, pm, ang: t * 180 / Math.PI, spacing: Math.hypot(pm.x - pa.x, pm.y - pa.y) };
+}
+/* Markierung: 'b' = Klammer bei A (Elektronen → B), 'a' = Klammer bei B (Elektronen → A), 'split' = Strich in der Mitte */
+function markPath(g, ch, order){
+  const H = 9 + Math.max(...OFFS[order].map(Math.abs));
+  const f = v => v.toFixed(1);
+  if (ch === 'split') {
+    const p = g.pm;
+    return { p, H, d: 'M' + f(p.x + g.n.x * H) + ' ' + f(p.y + g.n.y * H) + ' L' + f(p.x - g.n.x * H) + ' ' + f(p.y - g.n.y * H) };
+  }
+  // runde Klammer = Kreisbogen; der Scheitel liegt auf der Bindung, die Öffnung zeigt zum Atom, das die Elektronen bekommt
+  const p = ch === 'b' ? g.pa : g.pb, dir = ch === 'b' ? 1 : -1;
+  const ux = g.u.x * dir, uy = g.u.y * dir;
+  const Hb = H + 3, phi = rad(58), R = Hb / Math.sin(phi), depth = R * (1 - Math.cos(phi));
+  const e1 = { x: p.x + g.n.x * Hb + ux * depth, y: p.y + g.n.y * Hb + uy * depth };
+  const e2 = { x: p.x - g.n.x * Hb + ux * depth, y: p.y - g.n.y * Hb + uy * depth };
+  const c = { x: p.x + ux * R, y: p.y + uy * R };
+  const cross = (e1.x - c.x) * (p.y - c.y) - (e1.y - c.y) * (p.x - c.x);
+  return { p, H: Hb, d: 'M' + f(e1.x) + ' ' + f(e1.y) + ' A' + f(R) + ' ' + f(R) + ' 0 0 ' + (cross > 0 ? 1 : 0) + ' ' + f(e2.x) + ' ' + f(e2.y) };
+}
+
+/* mode: 'bonds' (Klammern wählen) | 'oz' (Oxidationszahlen eintragen) | 'done' | 'static' */
+function renderMol(svg, mol, st, mode, handlers){
+  const P = prepare(mol);
+  svg.textContent = '';
+  const [vx, vy, vw, vh] = P.vb;
+  const z = st.zoom || Math.min(1.5, Math.max(1.05, 520 / vw));
+  svg.setAttribute('viewBox', vx.toFixed(1) + ' ' + vy.toFixed(1) + ' ' + vw.toFixed(1) + ' ' + vh.toFixed(1));
+  svg.setAttribute('width', Math.round(vw * z)); svg.setAttribute('height', Math.round(vh * z));
+  svg.style.width = Math.round(vw * z) + 'px'; svg.style.aspectRatio = vw.toFixed(1) + ' / ' + vh.toFixed(1);
+  const gHi = sv('g', {}, svg), gB = sv('g', {}, svg), gLP = sv('g', {}, svg), gS = sv('g', {}, svg), gO = sv('g', {}, svg), gA = sv('g', {}, svg);
+  const his = P.atoms.map(A => sv('circle', { cx: A.px, cy: A.py, r: Math.max(A.hw, A.hh) + 9, class: 'atom-hi' }, gHi));
+  const hiOn = list => his.forEach((c, k) => c.classList.toggle('on', list.includes(k)));
+
+  P.bonds.forEach((b, i) => {
+    const A = P.atoms[b.a], B = P.atoms[b.b];
+    const g = bondGeom(P, b);
+    const mark = st.bondMark ? st.bondMark[i] : null;
+    for (const o of OFFS[b.order]) {
+      sv('line', { x1: (g.s.x + g.n.x * o).toFixed(1), y1: (g.s.y + g.n.y * o).toFixed(1), x2: (g.e.x + g.n.x * o).toFixed(1), y2: (g.e.y + g.n.y * o).toFixed(1),
+        class: 'bond' + (mark === 'miss' ? ' miss' : '') }, gB);
+    }
+    if (!st.sel) return;
+    const sel = st.sel[i];
+    for (const ch of ['b', 'split', 'a']) {
+      const isSel = sel === ch;
+      if (mode !== 'bonds' && !isSel) continue;
+      let cls = 'opt';
+      if (isSel) cls += ' sel' + (mark === 'good' ? ' good' : mark === 'bad' ? ' bad' : '');
+      else if (sel) cls += ' dim';
+      if (mark === 'miss') cls += ' miss';
+      const og = sv('g', { class: cls }, gO);
+      const m = markPath(g, ch, b.order);
+      sv('path', { d: m.d, class: 'mark' }, og);
+      if (mode === 'bonds') {
+        const hl = Math.max(6, Math.min(11, g.spacing / 2 - 0.5));
+        sv('rect', { x: -hl, y: -(m.H + 6), width: 2 * hl, height: 2 * (m.H + 6), class: 'hit',
+          transform: 'translate(' + m.p.x.toFixed(1) + ' ' + m.p.y.toFixed(1) + ') rotate(' + g.ang.toFixed(1) + ')' }, og);
+        const receivers = ch === 'a' ? [b.a] : ch === 'b' ? [b.b] : [b.a, b.b];
+        sv('title', {}, og).textContent = ch === 'split' ? 'Elektronen teilen (gleiche EN)' : 'Bindungselektronen → ' + (ch === 'a' ? A.el : B.el);
+        og.addEventListener('mouseenter', () => hiOn(receivers));
+        og.addEventListener('mouseleave', () => hiOn([]));
+        og.addEventListener('click', () => handlers.onBond(i, ch));
+      }
+    }
+  });
+
+  P.atoms.forEach(A => {
+    A.lpAng.forEach(a => {
+      const t = rad(a), r = ellR(A.hw + 6, A.hh + 5, t);
+      const cx = A.px + Math.cos(t) * r, cy = A.py + Math.sin(t) * r, nx = -Math.sin(t), ny = Math.cos(t), hl = 7;
+      sv('line', { x1: (cx + nx * hl).toFixed(1), y1: (cy + ny * hl).toFixed(1), x2: (cx - nx * hl).toFixed(1), y2: (cy - ny * hl).toFixed(1), class: 'lp' }, gLP);
+    });
+    sv('text', { x: A.px, y: A.py, dy: '0.36em', class: 'sym' }, gS).textContent = A.el;
+  });
+
+  if (mode !== 'bonds' && st.vals) {
+    P.atoms.forEach((A, i) => {
+      const v = st.vals[i], mk = st.valMark ? st.valMark[i] : null;
+      const ag = sv('g', { class: mode === 'oz' ? 'atom' : '' }, gA);
+      if (mode === 'oz') {
+        const r = Math.max(A.hw, A.hh) + 7;
+        sv('circle', { cx: A.px, cy: A.py, r: r, class: 'hitc' }, ag);
+        sv('rect', { x: A.lx - 17, y: A.ly - 12, width: 34, height: 24, class: 'hitc' }, ag);
+        sv('circle', { cx: A.px, cy: A.py, r: r, class: 'ring' }, ag);
+        sv('title', {}, ag).textContent = 'Oxidationszahl von ' + A.el + ' eintragen';
+        ag.addEventListener('click', () => handlers.onAtom(i, ag));
+      }
+      if (v == null) {
+        if (mode === 'oz') {
+          const ph = sv('g', { class: 'ph' }, ag);
+          sv('rect', { x: A.lx - 12, y: A.ly - 10, width: 24, height: 20, rx: 5 }, ph);
+          sv('text', { x: A.lx, y: A.ly, dy: '0.36em' }, ph).textContent = '?';
+        }
+      } else {
+        sv('text', { x: A.lx.toFixed(1), y: A.ly.toFixed(1), dy: '0.36em', class: 'lbl' + (mk ? ' ' + mk : '') }, ag).textContent = fmtOZ(v);
+      }
+    });
+  }
+  return P;
+}
+
+/* =====================================================================
+   6) Periodensystem
+   ===================================================================== */
+function renderPSE(box){
+  const t = hx('table', 'pse');
+  const thead = hx('thead'), tr = hx('tr');
+  GROUP_ROMAN.forEach(g => tr.appendChild(hx('th', null, g)));
+  thead.appendChild(tr); t.appendChild(thead);
+  const tb = hx('tbody');
+  PSE_ROWS.forEach(row => {
+    const r = hx('tr');
+    row.forEach(s => {
+      const td = hx('td');
+      if (!s) td.className = 'empty';
+      else {
+        td.dataset.el = s;
+        td.appendChild(hx('div', 's', s));
+        td.appendChild(hx('div', 'e', fmtEN(EN[s])));
+        td.title = s + ': EN = ' + fmtEN(EN[s]);
+      }
+      r.appendChild(td);
+    });
+    tb.appendChild(r);
+  });
+  t.appendChild(tb);
+  box.innerHTML = ''; box.appendChild(t);
+}
+function highlightPSE(box, syms){
+  box.querySelectorAll('td[data-el]').forEach(td => td.classList.toggle('hl', syms.has(td.dataset.el)));
+}
+
+/* =====================================================================
+   7) Auswahlfenster für Oxidationszahlen
+   ===================================================================== */
+const pop = $('#pop');
+let popOnClose = null;
+function closePop(){
+  if (pop.hidden) return;
+  pop.hidden = true;
+  const f = popOnClose; popOnClose = null;
+  if (f) f();
+}
+/* anchor: angeklicktes Element (waagerechte Position); area: Zeichnung/Formel, die nicht verdeckt werden soll */
+function openPop(anchor, title, current, onPick, onClose, area){
+  closePop();
+  pop.innerHTML = '';
+  pop.appendChild(hx('div', 'pop-title', title));
+  const grid = hx('div', 'pop-grid');
+  for (let v = -4; v <= 7; v++) {
+    const b = hx('button', 'pop-btn' + (v === current ? ' cur' : ''), fmtOZ(v));
+    b.type = 'button';
+    b.addEventListener('click', () => { closePop(); onPick(v); });
+    grid.appendChild(b);
+  }
+  pop.appendChild(grid);
+  const clr = hx('button', 'pop-clear', 'Eintrag entfernen');
+  clr.type = 'button'; clr.disabled = current == null;
+  clr.addEventListener('click', () => { closePop(); onPick(null); });
+  pop.appendChild(clr);
+  popOnClose = onClose || null;
+  pop.hidden = false;
+  const r = anchor.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  const vw = document.documentElement.clientWidth;
+  let left = r.left + r.width / 2 - pw / 2;
+  left = Math.max(8, Math.min(left, vw - pw - 8));
+  const ra = area ? area.getBoundingClientRect() : r;
+  let top;
+  if (ra.bottom + 10 + ph <= window.innerHeight - 8) top = ra.bottom + 10;          // unter der Zeichnung
+  else if (ra.top - 10 - ph >= 8) top = ra.top - 10 - ph;                            // über der Zeichnung
+  else if (r.bottom + 10 + ph <= window.innerHeight - 8) top = r.bottom + 10;       // notfalls direkt unter dem Atom
+  else top = Math.max(8, r.top - 10 - ph);
+  pop.style.left = (left + window.scrollX) + 'px';
+  pop.style.top = (top + window.scrollY) + 'px';
+  const f = pop.querySelector('.cur') || pop.querySelector('.pop-btn');
+  if (f) f.focus({ preventScroll: true });
+}
+document.addEventListener('pointerdown', e => { if (!pop.hidden && !pop.contains(e.target)) closePop(); }, true);
+window.addEventListener('resize', closePop);
+
+/* =====================================================================
+   8) Übung 1 – Ablauf
+   ===================================================================== */
+const U1 = {
+  svg: $('#p1-svg'), fb: $('#p1-fb'), name: $('#p1-name'), sf: $('#p1-sf'), steps: $('#p1-steps'),
+  check: $('#p1-check'), next: $('#p1-next'), reset: $('#p1-reset'), sol: $('#p1-solution'), skip: $('#p1-skip'),
+  level: $('#p1-level'), dots: $('#p1-dots'), score: $('#p1-score'), pse: $('#p1-pse')
+};
+const T1 = {};   // aktuelle Aufgabe
+
+function p1New(){ p1Start(pickItem(P1, P1_LEVELS)); }
+function p1Start(mol){
+  closePop();
+  const P = prepare(mol);
+  Object.assign(T1, {
+    mol, phase: settings.fast ? 'oz' : 'bonds', fails: 0, totalFails: 0, usedSolution: false,
+    sel: P.bonds.map(() => null), bondMark: P.bonds.map(() => null),
+    vals: P.atoms.map(() => null), valMark: P.atoms.map(() => null)
+  });
+  highlightPSE(U1.pse, new Set(mol.atoms.map(a => a.el)));
+  setFb(U1.fb, 'info', settings.fast
+    ? '<b>Profi-Modus:</b> Klicke auf jedes Atom und trage direkt seine Oxidationszahl ein – die Bindungselektronen teilst du im Kopf zu.'
+    : '<b>Schritt 1:</b> Ordne bei jeder Bindung die Bindungselektronen zu. Klicke dazu auf die passende graue Markierung – Klammer oder Strich.');
+  p1Render();
+}
+function p1Render(){
+  const mode = T1.phase === 'bonds' ? 'bonds' : T1.phase === 'oz' ? 'oz' : 'done';
+  renderMol(U1.svg, T1.mol, { sel: T1.sel, bondMark: mode === 'bonds' ? T1.bondMark : null, vals: T1.vals, valMark: T1.valMark },
+    mode, { onBond: p1OnBond, onAtom: p1OnAtom });
+  U1.name.textContent = T1.mol.name;
+  U1.sf.textContent = T1.mol.formula;
+  const li = U1.steps.children;
+  li[0].className = T1.phase === 'bonds' ? 'active' : 'done';
+  li[0].hidden = settings.fast;
+  li[1].className = T1.phase === 'oz' ? 'active' : (T1.phase === 'done' || T1.phase === 'revealed') ? 'done' : '';
+  const finished = T1.phase === 'done' || T1.phase === 'revealed';
+  U1.check.hidden = finished;
+  U1.check.textContent = T1.phase === 'bonds' ? 'Zuordnung prüfen' : 'Oxidationszahlen prüfen';
+  U1.next.hidden = !finished;
+  U1.reset.hidden = finished;
+  U1.skip.hidden = finished;
+  U1.sol.hidden = finished || T1.fails < 3;
+  renderHead(P1, P1_LEVELS, U1.level, U1.dots, U1.score);
+}
+function p1OnBond(i, ch){
+  if (T1.phase !== 'bonds') return;
+  T1.sel[i] = T1.sel[i] === ch ? null : ch;
+  T1.bondMark[i] = null;
+  p1Render();
+}
+function p1OnAtom(i, g){
+  if (T1.phase !== 'oz') return;
+  const A = prepare(T1.mol).atoms[i];
+  g.classList.add('active');
+  openPop(g.querySelector('.ring') || g, 'Oxidationszahl von ' + A.el, T1.vals[i],
+    v => { T1.vals[i] = v; T1.valMark[i] = null; p1Render(); },
+    () => g.classList.remove('active'), U1.svg);
+}
+function p1Check(){
+  if (T1.phase === 'bonds') p1CheckBonds();
+  else if (T1.phase === 'oz') p1CheckOZ();
+}
+function p1CheckBonds(){
+  const P = prepare(T1.mol);
+  let miss = 0, wrong = 0;
+  const pairs = new Map();
+  P.bonds.forEach((b, i) => {
+    const s = T1.sel[i];
+    const A = P.atoms[b.a].el, B = P.atoms[b.b].el;
+    if (!s) { miss++; T1.bondMark[i] = 'miss'; }
+    else if (s !== b.correct) { wrong++; T1.bondMark[i] = 'bad'; }
+    else { T1.bondMark[i] = 'good'; return; }
+    const key = [A, B].sort().join('–');
+    if (!pairs.has(key)) pairs.set(key, [A, B]);
+  });
+  if (!miss && !wrong) {
+    T1.phase = 'oz'; T1.fails = 0;
+    T1.bondMark = T1.bondMark.map(() => null);
+    setFb(U1.fb, 'ok', '<b>Richtig zugeordnet! ✓</b> <b>Schritt 2:</b> Klicke nun auf jedes Atom und wähle seine Oxidationszahl.');
+    p1Render();
+    return;
+  }
+  let msg = [];
+  if (wrong) { T1.fails++; T1.totalFails++; msg.push(plural(wrong, 'Bindung ist', 'Bindungen sind') + ' falsch zugeordnet (rot).'); }
+  if (miss) msg.push(plural(miss, 'Bindung hat', 'Bindungen haben') + ' noch keine Zuordnung (orange).');
+  let hint = '';
+  if (wrong) {
+    if (T1.fails === 1) hint = 'Tipp: Die Bindungselektronen bekommt das Atom mit der größeren Elektronegativität. Bei gleicher EN werden sie geteilt.';
+    else hint = 'Vergleiche die EN-Werte: ' + [...pairs.values()].slice(0, 4).map(([a, b]) => a + ' (' + fmtEN(EN[a]) + ') ↔ ' + b + ' (' + fmtEN(EN[b]) + ')').join(' · ');
+    if (T1.fails >= 3) hint += ' – Wenn du nicht weiterkommst: „Lösung zeigen“.';
+  }
+  setFb(U1.fb, wrong ? 'bad' : 'warn', msg.join(' ') + (hint ? '<span class="hint">' + hint + '</span>' : ''));
+  p1Render();
+}
+function p1CheckOZ(){
+  const P = prepare(T1.mol);
+  let miss = 0, wrong = 0, firstWrong = null;
+  P.atoms.forEach((A, i) => {
+    const v = T1.vals[i];
+    if (v == null) { miss++; T1.valMark[i] = null; }
+    else if (v !== A.oz) { wrong++; T1.valMark[i] = 'bad'; if (firstWrong === null) firstWrong = A; }
+    else T1.valMark[i] = 'good';
+  });
+  if (!miss && !wrong) { p1Success(); return; }
+  const msg = [];
+  if (wrong) { T1.fails++; T1.totalFails++; msg.push(plural(wrong, 'Oxidationszahl stimmt', 'Oxidationszahlen stimmen') + ' noch nicht (rot).'); }
+  if (miss) msg.push('Bei ' + plural(miss, 'Atom', 'Atomen') + ' fehlt noch die Oxidationszahl („?“).');
+  let hint = '';
+  if (wrong) {
+    const A = firstWrong, V = VALENCE[A.el];
+    if (T1.fails === 1) hint = settings.fast
+      ? 'Tipp: OZ = Valenzelektronen − zugeteilte Elektronen. Die Bindungselektronen bekommt jeweils der Partner mit der größeren EN, bei gleicher EN werden sie geteilt.'
+      : 'Tipp: OZ = Valenzelektronen − zugeteilte Elektronen. Zähle für jedes Atom die freien Elektronenpaare und die Bindungselektronen innerhalb seiner Klammern.';
+    else if (T1.fails === 2) hint = 'Schau dir ' + A.el + ' an: ' + A.el + ' hat ' + V + ' Valenzelektronen (' + GROUP_ROMAN[V - 1] + '. Hauptgruppe). Wie viele Elektronen bekommt ' + A.el + ' zugeteilt?';
+    else hint = A.el + ' bekommt ' + A.got + ' Elektronen zugeteilt → OZ = ' + V + ' − ' + A.got + '. Wenn du nicht weiterkommst: „Lösung zeigen“.';
+  }
+  setFb(U1.fb, wrong ? 'bad' : 'warn', msg.join(' ') + (hint ? '<span class="hint">' + hint + '</span>' : ''));
+  p1Render();
+}
+function p1Success(){
+  T1.phase = 'done';
+  const perfect = T1.totalFails === 0 && !T1.usedSolution;
+  P1.solved++;
+  if (perfect) { P1.perfect++; P1.streak++; } else P1.streak = 0;
+  const lvl = advance(P1, P1_LEVELS);
+  setFb(U1.fb, 'success', praiseHtml(perfect, lvl, P1.streak));
+  p1Render(); save(); confetti();
+  U1.next.focus({ preventScroll: true });
+}
+function p1Solution(){
+  const P = prepare(T1.mol);
+  closePop();
+  T1.usedSolution = true; P1.streak = 0;
+  if (T1.phase === 'bonds') {
+    T1.sel = P.bonds.map(b => b.correct); T1.bondMark = T1.sel.map(() => null);
+    T1.phase = 'oz'; T1.fails = 0;
+    setFb(U1.fb, 'warn', 'So sind die Bindungselektronen richtig verteilt. Schau sie dir genau an. <b>Schritt 2:</b> Bestimme jetzt die Oxidationszahlen.');
+  } else if (T1.phase === 'oz') {
+    P.atoms.forEach((A, i) => { if (T1.vals[i] !== A.oz) { T1.vals[i] = A.oz; T1.valMark[i] = 'shown'; } else T1.valMark[i] = 'good'; });
+    if (T1.sel.some(x => !x)) T1.sel = P.bonds.map(b => b.correct);   // Profi-Modus: Klammern zur Erklärung zeigen
+    T1.phase = 'revealed';
+    setFb(U1.fb, 'warn', 'Das ist die Lösung (grau = von dir noch nicht richtig). Präge sie dir ein – mit der nächsten Aufgabe klappt es bestimmt!');
+    U1.next.focus({ preventScroll: true });
+  }
+  p1Render(); save();
+}
+function p1Reset(){
+  closePop();
+  if (T1.phase === 'bonds') { T1.sel = T1.sel.map(() => null); T1.bondMark = T1.bondMark.map(() => null); }
+  else if (T1.phase === 'oz') { T1.vals = T1.vals.map(() => null); T1.valMark = T1.valMark.map(() => null); }
+  p1Render();
+}
+U1.check.addEventListener('click', p1Check);
+U1.next.addEventListener('click', p1New);
+U1.reset.addEventListener('click', p1Reset);
+U1.sol.addEventListener('click', p1Solution);
+U1.skip.addEventListener('click', () => { P1.streak = 0; save(); p1New(); });
+const fastBox = $('#p1-fast');
+fastBox.checked = settings.fast;
+fastBox.addEventListener('change', () => {
+  settings.fast = fastBox.checked; save();
+  if (T1.phase === 'done' || T1.phase === 'revealed') p1New(); else p1Start(T1.mol);   // aktuelle Aufgabe im neuen Modus neu starten
+});
+U1.level.addEventListener('change', () => {
+  const v = U1.level.value; P1.level = v === 'mix' ? 'mix' : +v; P1.inLevel = 0; P1.queue = []; save(); p1New();
+});
+
+/* =====================================================================
+   9) Übung 2 – Ablauf
+   ===================================================================== */
+function parseFormula(str){
+  const toks = []; let i = 0;
+  while (i < str.length) {
+    const c = str[i];
+    if (/[A-Z]/.test(c)) { let s = c; if (/[a-z]/.test(str[i + 1] || '')) s += str[++i]; toks.push({ t: 'el', s }); i++; }
+    else if (/\d/.test(c)) { let s = ''; while (i < str.length && /\d/.test(str[i])) s += str[i++]; toks.push({ t: 'n', s, n: +s }); }
+    else if (c === '(' || c === ')') { toks.push({ t: c }); i++; }
+    else if (c === '^') { toks.push({ t: 'q', s: str.slice(i + 1) }); break; }
+    else i++;
+  }
+  const mult = toks.map(() => 1), stack = [];
+  toks.forEach((tk, k) => {
+    if (tk.t === '(') stack.push(k);
+    else if (tk.t === ')') {
+      const open = stack.pop(), nx = toks[k + 1];
+      const m = nx && nx.t === 'n' ? nx.n : 1;
+      for (let j = open + 1; j < k; j++) mult[j] *= m;
+    }
+  });
+  const elems = [];
+  toks.forEach((tk, k) => {
+    if (tk.t !== 'el') return;
+    const nx = toks[k + 1];
+    tk.count = (nx && nx.t === 'n' ? nx.n : 1) * mult[k];
+    tk.idx = elems.length; elems.push(tk);
+  });
+  let charge = 0;
+  const q = toks.find(t => t.t === 'q');
+  if (q) {
+    const m = /^(\d*)([+-])$/.exec(q.s);
+    charge = (m[1] ? +m[1] : 1) * (m[2] === '+' ? 1 : -1);
+    q.display = (m[1] && m[1] !== '1' ? m[1] : '') + (m[2] === '+' ? '+' : MINUS);
+  }
+  return { toks, elems, charge };
+}
+
+const U2 = {
+  box: $('#p2-formula'), fb: $('#p2-fb'), name: $('#p2-name'),
+  check: $('#p2-check'), next: $('#p2-next'), reset: $('#p2-reset'), sol: $('#p2-solution'), skip: $('#p2-skip'),
+  level: $('#p2-level'), dots: $('#p2-dots'), score: $('#p2-score'), pse: $('#p2-pse')
+};
+const T2 = {};
+const STOCK = /\((I|II|III|IV|V|VI|VII|VIII)\)/;
+
+function p2New(){
+  closePop();
+  const [f, name, oz] = pickItem(P2, P2_LEVELS);
+  const F = parseFormula(f);
+  Object.assign(T2, { f, name, oz, F, phase: 'input', fails: 0, totalFails: 0, usedSolution: false,
+    vals: F.elems.map(() => null), marks: F.elems.map(() => null), showSum: false });
+  highlightPSE(U2.pse, new Set(F.elems.map(e => e.s)));
+  setFb(U2.fb, 'info', 'Bestimme die Oxidationszahl jedes Elements. Klicke dazu auf die Kästchen über den Elementsymbolen.');
+  p2Render();
+}
+function p2Render(){
+  const finished = T2.phase === 'done' || T2.phase === 'revealed';
+  U2.name.textContent = (!finished && STOCK.test(T2.name)) ? 'Wie heißt dieser Stoff? (Name nach dem Lösen)' : T2.name;
+  U2.box.innerHTML = '';
+  U2.box.setAttribute('aria-label', 'Formel ' + T2.f);
+  T2.F.toks.forEach((tk, k) => {
+    const prev = T2.F.toks[k - 1];
+    const cls = tk.t === 'el' ? 'el' : tk.t === 'n' ? 'sub' : tk.t === 'q' ? 'sup' : 'par';
+    const d = hx('div', 'ftok ' + cls), top = hx('div', 'frow'), bot = hx('div', 'fglyph');
+    if (tk.t === 'el') {
+      const i = tk.idx, v = T2.vals[i], mk = T2.marks[i];
+      const b = hx('button', 'slot' + (v != null ? ' filled' : '') + (mk ? ' ' + mk : ''), fmtOZ(v));
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Oxidationszahl von ' + tk.s + (v != null ? ': ' + fmtOZ(v) : ''));
+      if (finished) b.disabled = true;
+      else b.addEventListener('click', () => {
+        b.classList.add('active');
+        openPop(b, 'Oxidationszahl von ' + tk.s, T2.vals[i], val => { T2.vals[i] = val; T2.marks[i] = null; p2Render(); },
+          () => b.classList.remove('active'), U2.box);
+      });
+      top.appendChild(b);
+      bot.textContent = tk.s;
+    } else if (tk.t === 'n') bot.textContent = tk.s;
+    else if (tk.t === 'q') bot.textContent = tk.display;
+    else bot.textContent = tk.t;
+    if (tk.t === 'n' && prev && prev.t === ')') d.classList.add('after-par');
+    d.appendChild(top); d.appendChild(bot); U2.box.appendChild(d);
+  });
+  U2.check.hidden = finished; U2.next.hidden = !finished;
+  U2.reset.hidden = finished; U2.skip.hidden = finished;
+  U2.sol.hidden = finished || T2.fails < 3;
+  renderHead(P2, P2_LEVELS, U2.level, U2.dots, U2.score);
+}
+function sumLine(){
+  const E = T2.F.elems;
+  const parts = E.map((e, i) => (e.count > 1 ? e.count + '·' : '') + '(' + fmtOZ(T2.vals[i]) + ')');
+  const sum = E.reduce((s, e, i) => s + e.count * T2.vals[i], 0);
+  const target = T2.F.charge;
+  return '<span class="sum">Summenkontrolle: ' + parts.join(' + ') + ' = ' + fmtNum(sum) +
+    (sum === target ? ' ✓' : ' – muss ' + fmtNum(target) + ' ergeben' + (target ? ' (Ionenladung)' : '')) + '</span>';
+}
+function ruleHint(sym){
+  const isElement = T2.F.elems.every(e => e.s === T2.F.elems[0].s) && T2.F.charge === 0;
+  if (isElement) return 'In Elementen ist die Oxidationszahl immer ' + fmtOZ(0) + '.';
+  if (T2.F.elems.length === 1) return 'Bei einatomigen Ionen ist die Oxidationszahl gleich der Ionenladung.';
+  if (sym === 'F') return 'Fluor hat in Verbindungen immer ' + fmtOZ(-1) + '.';
+  if (['Li','Na','K','Rb','Cs'].includes(sym)) return sym + ' steht in der I. Hauptgruppe → ' + fmtOZ(1) + '.';
+  if (['Be','Mg','Ca','Sr','Ba'].includes(sym)) return sym + ' steht in der II. Hauptgruppe → ' + fmtOZ(2) + '.';
+  if (sym === 'Al') return 'Aluminium hat in Verbindungen ' + fmtOZ(3) + '.';
+  if (sym === 'H') return 'Wasserstoff hat meist ' + fmtOZ(1) + ' – nur in Metallhydriden (Metall + H) ' + fmtOZ(-1) + '.';
+  if (sym === 'O') return 'Sauerstoff hat meist ' + fmtOZ(-2) + ' – in Peroxiden (O–O-Bindung) ' + fmtOZ(-1) + ', in OF₂ ' + fmtOZ(2) + '.';
+  return 'Berechne ' + sym + ' über die Summe: Alle Oxidationszahlen (mal Anzahl der Atome) ergeben ' + fmtNum(T2.F.charge) + '.';
+}
+function p2Check(){
+  if (T2.phase !== 'input') return;
+  let miss = 0, wrong = 0, firstWrong = null;
+  T2.F.elems.forEach((e, i) => {
+    const v = T2.vals[i];
+    if (v == null) { miss++; T2.marks[i] = 'miss'; }
+    else if (v !== T2.oz[i]) { wrong++; T2.marks[i] = 'bad'; if (!firstWrong) firstWrong = e.s; }
+    else T2.marks[i] = 'good';
+  });
+  if (!miss && !wrong) {
+    T2.phase = 'done';
+    const perfect = T2.totalFails === 0 && !T2.usedSolution;
+    P2.solved++;
+    if (perfect) { P2.perfect++; P2.streak++; } else P2.streak = 0;
+    const lvl = advance(P2, P2_LEVELS);
+    const extra = STOCK.test(T2.name) ? 'Das ist <b>' + T2.name + '</b>.' : '';
+    setFb(U2.fb, 'success', praiseHtml(perfect, lvl, P2.streak, extra));
+    p2Render(); save(); confetti();
+    U2.next.focus({ preventScroll: true });
+    return;
+  }
+  const msg = [];
+  if (wrong) { T2.fails++; T2.totalFails++; msg.push(plural(wrong, 'Oxidationszahl stimmt', 'Oxidationszahlen stimmen') + ' noch nicht (rot).'); }
+  if (miss) msg.push(plural(miss, 'Kästchen ist', 'Kästchen sind') + ' noch leer (orange).');
+  let extra = '';
+  if (wrong) {
+    if (!miss && T2.F.elems.length > 1) extra += sumLine();
+    if (T2.fails >= 2) extra += '<span class="hint">Tipp: ' + ruleHint(firstWrong) + '</span>';
+    else extra += '<span class="hint">Tipp: Wende die Regeln rechts der Reihe nach an. Die Summe aller Oxidationszahlen muss ' + fmtNum(T2.F.charge) + ' ergeben.</span>';
+    if (T2.fails >= 3) extra += '<span class="hint">Wenn du nicht weiterkommst: „Lösung zeigen“.</span>';
+  }
+  setFb(U2.fb, wrong ? 'bad' : 'warn', msg.join(' ') + extra);
+  p2Render();
+}
+function p2Solution(){
+  closePop();
+  T2.usedSolution = true; P2.streak = 0;
+  T2.F.elems.forEach((e, i) => { if (T2.vals[i] !== T2.oz[i]) { T2.vals[i] = T2.oz[i]; T2.marks[i] = 'shown'; } else T2.marks[i] = 'good'; });
+  T2.phase = 'revealed';
+  setFb(U2.fb, 'warn', 'Das ist die Lösung' + (STOCK.test(T2.name) ? ' (' + T2.name + ')' : '') + '. Grau = von dir noch nicht richtig.' + (T2.F.elems.length > 1 ? sumLine() : ''));
+  p2Render(); save();
+  U2.next.focus({ preventScroll: true });
+}
+U2.check.addEventListener('click', p2Check);
+U2.next.addEventListener('click', p2New);
+U2.reset.addEventListener('click', () => { closePop(); T2.vals = T2.vals.map(() => null); T2.marks = T2.marks.map(() => null); p2Render(); });
+U2.sol.addEventListener('click', p2Solution);
+U2.skip.addEventListener('click', () => { P2.streak = 0; save(); p2New(); });
+U2.level.addEventListener('change', () => {
+  const v = U2.level.value; P2.level = v === 'mix' ? 'mix' : +v; P2.inLevel = 0; P2.queue = []; save(); p2New();
+});
+
+/* =====================================================================
+   10) Konfetti
+   ===================================================================== */
+const cv = $('#confetti'), cx = cv.getContext('2d');
+let parts = [], raf = 0;
+function confetti(){
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cols = ['#2456c8', '#17803d', '#f2b300', '#e0457b', '#7c4dff', '#ff7a1a'];
+  for (let i = 0; i < 110; i++) {
+    parts.push({ x: innerWidth / 2 + (Math.random() - .5) * innerWidth * .5, y: innerHeight * .35,
+      vx: (Math.random() - .5) * 13, vy: -Math.random() * 12 - 4, r: Math.random() * 6 + 4, a: Math.random() * 6,
+      va: (Math.random() - .5) * .4, c: cols[i % cols.length], life: 0 });
+  }
+  if (!raf) raf = requestAnimationFrame(tick);
+}
+function tick(){
+  cx.clearRect(0, 0, innerWidth, innerHeight);
+  parts.forEach(p => {
+    p.life++; p.vy += .35; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.a += p.va;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.globalAlpha = Math.max(0, 1 - p.life / 110);
+    cx.fillStyle = p.c; cx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); cx.restore();
+  });
+  parts = parts.filter(p => p.life < 110 && p.y < innerHeight + 40);
+  if (parts.length) raf = requestAnimationFrame(tick);
+  else { raf = 0; cx.clearRect(0, 0, innerWidth, innerHeight); }
+}
+
+/* =====================================================================
+   11) Start, Tabs, Schreibweise, Tastatur
+   ===================================================================== */
+function renderFigures(){
+  const hcl = P1_LEVELS[0].items[2], cl2 = P1_LEVELS[0].items[1];
+  renderMol($('#fig1'), hcl, { sel: ['b'], vals: [1, -1], zoom: .75 }, 'static');
+  renderMol($('#fig2'), cl2, { sel: ['split'], vals: [0, 0], zoom: .75 }, 'static');
+  document.querySelectorAll('[data-oz]').forEach(e => { e.textContent = fmtOZ(+e.dataset.oz); });
+}
+function setNotation(n){
+  settings.notation = n;
+  document.querySelectorAll('[data-not]').forEach(b => b.classList.toggle('active', b.dataset.not === n));
+  closePop(); renderFigures(); p1Render(); p2Render(); save();
+}
+function setTab(t){
+  settings.tab = t;
+  closePop();
+  document.querySelectorAll('.tabs button').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
+  $('#p1').hidden = t !== 'p1'; $('#p2').hidden = t !== 'p2';
+  save();
+}
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+document.querySelectorAll('[data-not]').forEach(b => b.addEventListener('click', () => setNotation(b.dataset.not)));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closePop(); return; }
+  if (e.key !== 'Enter' || !pop.hidden) return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'button' || tag === 'select' || tag === 'summary') return;
+  const U = settings.tab === 'p1' ? U1 : U2;
+  e.preventDefault();
+  if (!U.next.hidden) U.next.click(); else U.check.click();
+});
+
+fillLevelSelect(U1.level, P1_LEVELS);
+fillLevelSelect(U2.level, P2_LEVELS);
+renderPSE(U1.pse); renderPSE(U2.pse);
+document.querySelectorAll('[data-not]').forEach(b => b.classList.toggle('active', b.dataset.not === settings.notation));
+renderFigures();
+p1New(); p2New();
+setTab(settings.tab);
+
+/* Für Lehrkräfte / Tests: Daten in der Browser-Konsole erreichbar */
+window.OxZahlen = { P1_LEVELS, P2_LEVELS, EN, prepare, parseFormula, renderMol };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lernplattform</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1.5' y='1.5' width='29' height='29' rx='4' fill='%23eaf0fd' stroke='%231b2130' stroke-width='3'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='15' text-anchor='middle' fill='%231b2130'%3ECh%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bg:#f3f4f7; --card:#ffffff; --ink:#1b2130; --muted:#5f6b7d; --line:#d9dee6;
+  --accent:#2456c8; --uebung:#eaf0fd; --animation:#fff1c2;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#12151b; --card:#1b2029; --ink:#e8ebf1; --muted:#9ba5b4; --line:#2c333e;
+    --accent:#7ea3ff; --uebung:#22304d; --animation:#3a3113;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg); color:var(--ink); font-family:var(--font); font-size:16px; line-height:1.45; -webkit-text-size-adjust:100%;}
+button,input{font:inherit; color:inherit}
+.wrap{max-width:1100px; margin:0 auto; padding:0 20px;}
+
+/* ---------- Kopf ---------- */
+header{padding:44px 0 26px;}
+header h1{font-size:clamp(34px, 6vw, 52px); font-weight:800; letter-spacing:-.025em; line-height:1.05; margin:0;}
+header p{margin:8px 0 0; color:var(--muted); font-size:18px; max-width:60ch;}
+
+/* ---------- Suche & Filter ---------- */
+.bar{display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; padding:14px 0; border-top:2px solid var(--ink); border-bottom:1px solid var(--line);}
+.search{flex:1 1 240px; max-width:380px; position:relative;}
+.search input{width:100%; padding:9px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card);}
+.search input:focus-visible{outline:3px solid var(--accent); outline-offset:1px; border-color:transparent;}
+.faecher{display:flex; gap:6px; flex-wrap:wrap;}
+.faecher button{border:1px solid var(--line); background:var(--card); padding:7px 14px; border-radius:999px; cursor:pointer; font-weight:600; color:var(--muted);}
+.faecher button[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:var(--bg);}
+.faecher button:focus-visible{outline:3px solid var(--accent); outline-offset:2px;}
+.legende{display:flex; gap:16px; margin-left:auto; font-size:14px; color:var(--muted);}
+.legende span{display:flex; align-items:center; gap:7px;}
+.legende i{width:16px; height:16px; border:1.5px solid var(--ink); border-radius:3px; display:block;}
+
+/* ---------- Bereiche ---------- */
+main{padding-bottom:56px;}
+.fach{margin-top:34px;}
+.fach h2{font-size:26px; font-weight:800; letter-spacing:-.015em; margin:0;}
+.thema h3{font-size:15px; font-weight:600; color:var(--muted); margin:16px 0 10px;}
+
+/* ---------- Kacheln im Stil des Periodensystems ---------- */
+.kacheln{display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:12px; list-style:none; padding:0; margin:0;}
+.kachel{display:flex; flex-direction:column; height:100%; min-height:196px; padding:10px 12px 14px; border:2px solid var(--ink); border-radius:6px;
+  color:var(--ink); text-decoration:none; background:var(--uebung);}
+.kachel.animation{background:var(--animation);}
+.kachel .art{font-size:13px; color:var(--muted); text-align:right;}
+.kachel .sym{font-size:52px; font-weight:700; letter-spacing:-.02em; line-height:1; margin:6px 0 12px;}
+.kachel .titel{font-weight:700; font-size:16.5px; line-height:1.25;}
+.kachel .text{font-size:13.5px; color:var(--muted); margin-top:5px; line-height:1.4;}
+.kachel:hover{border-color:var(--accent);}
+.kachel:hover .titel{color:var(--accent);}
+.kachel:focus-visible{outline:3px solid var(--accent); outline-offset:3px;}
+
+.leer{margin-top:34px; padding:22px; border:1.5px dashed var(--line); border-radius:8px; color:var(--muted);}
+.leer button{border:0; background:none; color:var(--accent); font-weight:600; cursor:pointer; padding:0; text-decoration:underline;}
+
+footer{padding:18px 0 28px; border-top:1px solid var(--line); color:var(--muted); font-size:13px;}
+
+@media (max-width:600px){
+  header{padding:28px 0 18px;}
+  .legende{margin-left:0;}
+  .kacheln{grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px;}
+  .kachel{min-height:170px;}
+  .kachel .sym{font-size:42px;}
+  .kachel .text{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1 id="titel"></h1>
+    <p id="untertitel"></p>
+  </header>
+
+  <div class="bar">
+    <label class="search">
+      <input type="search" id="suche" placeholder="Suchen, z. B. Redox" aria-label="Übungen und Animationen durchsuchen" autocomplete="off">
+    </label>
+    <div class="faecher" id="faecher" role="group" aria-label="Fach wählen"></div>
+    <div class="legende" aria-hidden="true">
+      <span><i style="background:var(--uebung)"></i>Übung</span>
+      <span><i style="background:var(--animation)"></i>Animation</span>
+    </div>
+  </div>
+
+  <main id="liste" aria-live="polite"></main>
+
+  <footer>Alle Übungen laufen direkt im Browser. Es werden keine Daten gesammelt; Fortschritt wird nur auf deinem Gerät gespeichert.</footer>
+</div>
+
+<script src="inhalte.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+document.title = SEITE.titel;
+$('#titel').textContent = SEITE.titel;
+$('#untertitel').textContent = SEITE.untertitel;
+
+const faecher = [...new Set(INHALTE.map(i => i.fach))];
+let fach = 'Alle';
+try { const f = new URLSearchParams(location.search).get('fach'); if (faecher.includes(f)) fach = f; } catch (e) {}
+
+/* Fach-Knöpfe nur zeigen, wenn es mehr als ein Fach gibt */
+const fBox = $('#faecher');
+if (faecher.length > 1) {
+  ['Alle', ...faecher].forEach(f => {
+    const b = el('button', null, f);
+    b.type = 'button';
+    b.addEventListener('click', () => { fach = f; render(); });
+    fBox.appendChild(b);
+  });
+} else fBox.hidden = true;
+
+const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+function kachel(i){
+  const li = el('li');
+  const a = el('a', 'kachel' + (i.art === 'Animation' ? ' animation' : ''));
+  a.href = i.link;
+  a.appendChild(el('span', 'art', i.art));
+  a.appendChild(el('span', 'sym', i.symbol));
+  a.appendChild(el('span', 'titel', i.titel));
+  if (i.beschreibung) a.appendChild(el('span', 'text', i.beschreibung));
+  li.appendChild(a);
+  return li;
+}
+
+function render(){
+  fBox.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.textContent === fach));
+  const q = norm($('#suche').value.trim());
+  const treffer = INHALTE.filter(i =>
+    (fach === 'Alle' || i.fach === fach) &&
+    (!q || norm([i.titel, i.thema, i.fach, i.art, i.beschreibung].join(' ')).includes(q)));
+
+  const main = $('#liste');
+  main.innerHTML = '';
+  if (!treffer.length) {
+    const d = el('div', 'leer');
+    d.append('Nichts gefunden' + (q ? ' zu „' + $('#suche').value.trim() + '“' : '') + '. ');
+    const b = el('button', null, 'Suche zurücksetzen');
+    b.type = 'button';
+    b.addEventListener('click', () => { $('#suche').value = ''; fach = 'Alle'; render(); $('#suche').focus(); });
+    d.appendChild(b);
+    main.appendChild(d);
+    return;
+  }
+  /* nach Fach, darin nach Thema gruppieren – Reihenfolge wie in inhalte.js */
+  faecher.filter(f => treffer.some(i => i.fach === f)).forEach(f => {
+    const sec = el('section', 'fach');
+    sec.appendChild(el('h2', null, f));
+    const themen = [...new Set(treffer.filter(i => i.fach === f).map(i => i.thema || ''))];
+    themen.forEach(t => {
+      const box = el('div', 'thema');
+      if (t) box.appendChild(el('h3', null, t));
+      const ul = el('ul', 'kacheln');
+      treffer.filter(i => i.fach === f && (i.thema || '') === t).forEach(i => ul.appendChild(kachel(i)));
+      box.appendChild(ul);
+      sec.appendChild(box);
+    });
+    main.appendChild(sec);
+  });
+}
+
+$('#suche').addEventListener('input', render);
+render();
+})();
+</script>
+</body>
+</html>
