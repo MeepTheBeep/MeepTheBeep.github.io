@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atom oder Ion? – Schalenmodelle lesen</title>
+<style>
+:root{
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bg:#f3f4f7; --card:#ffffff; --ink:#1b2130; --muted:#5f6b7d; --line:#e1e5eb; --soft:#f6f7f9;
+  --accent:#2456c8; --accent-weak:#eaf0fd; --accent-ink:#ffffff;
+  --ok:#17803d; --ok-weak:#e6f5ea; --bad:#c42b2b; --bad-weak:#fdeceb; --warn:#b85c00; --warn-weak:#fff3e2;
+  --opt:#c3c9d2; --opt-hover:#6f7a8a; --hi:#ffe49a;
+  --nuc:#fbe3b8; --nuc-line:#d79a2b; --nuc-ink:#6b4300; --shell:#c3c9d2; --el:#2456c8; --el-new:#e07b00; --el-out:#c42b2b;
+  --shadow: 0 1px 2px rgba(16,24,40,.05), 0 6px 18px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#12151b; --card:#1b2029; --ink:#e8ebf1; --muted:#9ba5b4; --line:#2c333e; --soft:#222833;
+    --accent:#7ea3ff; --accent-weak:#22304d; --accent-ink:#0f1420;
+    --ok:#4fd07f; --ok-weak:#163323; --bad:#ff7b7b; --bad-weak:#3b1d1f; --warn:#ffb347; --warn-weak:#3a2a12;
+    --opt:#4b5361; --opt-hover:#a3acba; --hi:#5a4a17;
+    --nuc:#4a3a1c; --nuc-line:#c8902d; --nuc-ink:#ffe0a8; --shell:#4b5361; --el:#7ea3ff; --el-new:#ffb347; --el-out:#ff7b7b;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg); color:var(--ink); font-family:var(--font); font-size:16px; line-height:1.45; -webkit-text-size-adjust:100%;}
+button,select{font:inherit; color:inherit}
+[hidden]{display:none !important}
+
+/* ---------- Kopfzeile ---------- */
+.top{background:var(--card); border-bottom:1px solid var(--line);}
+.top-inner{max-width:1240px; margin:0 auto; padding:12px 16px; display:flex; align-items:center; gap:16px 24px; flex-wrap:wrap;}
+.brand{display:flex; align-items:center; gap:12px; margin-right:auto;}
+.back{color:var(--muted); font-size:14px; font-weight:600; text-decoration:none; padding:6px 10px 6px 0; border-right:1px solid var(--line);}
+.back::before{content:"‹ ";}
+.back:hover{color:var(--accent);}
+@media (max-width: 600px){ .back{border-right:0; width:100%; padding:0;} }
+.back:focus-visible{outline:3px solid var(--accent); outline-offset:2px; border-radius:4px;}
+.logo{width:42px; height:42px; border-radius:11px; background:var(--accent); color:var(--accent-ink); display:grid; place-items:center; font-weight:800; font-size:15px; letter-spacing:-.02em;}
+.brand h1{font-size:20px; margin:0; line-height:1.2;}
+.brand p{margin:0; color:var(--muted); font-size:13.5px;}
+.tabs{display:flex; gap:4px; background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:4px;}
+.tabs button{border:0; background:transparent; padding:8px 14px; border-radius:9px; cursor:pointer; font-weight:600; color:var(--muted);}
+.tabs button.active{background:var(--card); color:var(--ink); box-shadow:var(--shadow);}
+
+/* ---------- Layout ---------- */
+main{max-width:1240px; margin:0 auto; padding:16px;}
+.layout{display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:16px; align-items:start;}
+@media (max-width: 1000px){ .layout{grid-template-columns:minmax(0,1fr);} }
+.card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; box-shadow:var(--shadow);}
+aside{display:flex; flex-direction:column; gap:16px; min-width:0;}
+aside h2, .help summary{font-size:15px; margin:0 0 10px; font-weight:700;}
+
+.card-head{display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap; margin-bottom:12px;}
+.lvl{display:flex; align-items:center; gap:10px; flex-wrap:wrap; min-width:0; max-width:100%;}
+.lvl select{padding:7px 10px; border-radius:9px; border:1px solid var(--line); background:var(--soft); font-weight:600; max-width:100%; min-width:0;}
+.dots{display:flex; gap:5px; align-items:center;}
+.dots i{width:10px; height:10px; border-radius:50%; background:var(--line); display:block;}
+.dots i.on{background:var(--accent);}
+.dots span{font-size:13px; color:var(--muted); margin-left:4px;}
+.score{display:flex; gap:12px; font-size:13.5px; color:var(--muted); flex-wrap:wrap;}
+.score b{color:var(--ink);}
+.task-title{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin:2px 0 10px;}
+.task-title .name{font-size:22px; font-weight:700;}
+.task-title .sf{font-size:16px; color:var(--muted); font-weight:500;}
+.steps-row{display:flex; align-items:center; justify-content:space-between; gap:8px 16px; flex-wrap:wrap; margin:0 0 8px;}
+.steps{display:flex; gap:8px; list-style:none; padding:0; margin:0; flex-wrap:wrap;}
+.steps li{display:flex; align-items:center; gap:7px; font-size:14px; color:var(--muted); background:var(--soft); border:1px solid var(--line); padding:5px 11px 5px 6px; border-radius:999px;}
+.steps li .n{width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-size:12.5px; font-weight:700; background:var(--line); color:var(--muted);}
+.steps li.active{color:var(--ink); border-color:var(--accent); background:var(--accent-weak); font-weight:600;}
+.steps li.active .n{background:var(--accent); color:var(--accent-ink);}
+.steps li.done .n{background:var(--ok); color:#fff;}
+.steps li .v{font-weight:700; color:var(--ink);}
+.switches{display:flex; gap:14px; flex-wrap:wrap;}
+.switch{display:inline-flex; align-items:center; gap:9px; cursor:pointer; font-size:14px; color:var(--muted); user-select:none; -webkit-user-select:none; position:relative;}
+.switch input{position:absolute; opacity:0; width:1px; height:1px; margin:0;}
+.switch .track{width:42px; height:24px; border-radius:999px; background:var(--opt); position:relative; transition:background .15s; flex:none;}
+.switch .thumb{position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.3); transition:transform .15s;}
+.switch input:checked + .track{background:var(--accent);}
+.switch input:checked + .track .thumb{transform:translateX(18px);}
+.switch input:focus-visible + .track{outline:3px solid var(--accent); outline-offset:2px;}
+.switch input:checked ~ .sw-lbl{color:var(--ink); font-weight:600;}
+
+/* ---------- Bühne: Schalenmodell + Periodensystem ---------- */
+.stage{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:center; margin:4px 0 10px;}
+@media (max-width: 700px){ .stage{grid-template-columns:minmax(0,1fr);} }
+.model-box{display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0;}
+svg.model{width:100%; max-width:320px; height:auto; display:block; overflow:hidden;}
+.model .shell{fill:none; stroke:var(--shell); stroke-width:2;}
+.model .shell.fade{stroke-dasharray:4 4;}
+.model .nuc{fill:var(--nuc); stroke:var(--nuc-line); stroke-width:2;}
+.model .nuc-n{font-family:var(--font); font-size:24px; font-weight:800; fill:var(--nuc-ink); text-anchor:middle;}
+.model .nuc-p{font-family:var(--font); font-size:13px; font-weight:700; fill:var(--nuc-ink); text-anchor:middle;}
+.model .e{fill:var(--el);}
+.model .e.new{fill:var(--el-new);}
+.model .e.out{fill:var(--el-out);}
+.model .cnt{font-family:var(--font); font-size:13px; font-weight:700; fill:var(--muted); text-anchor:middle;}
+.model .lbl{font-family:var(--font); font-size:12px; fill:var(--muted); text-anchor:middle;}
+.bigsym{display:flex; flex-direction:column; align-items:center; justify-content:center; width:200px; height:200px; border-radius:24px; background:var(--soft); border:2px solid var(--line);}
+.bigsym .z{font-size:16px; color:var(--muted); font-weight:700;}
+.bigsym .s{font-size:72px; font-weight:700; line-height:1.05;}
+.bigsym .nm{font-size:16px; color:var(--muted);}
+.legend{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; font-size:12.5px; color:var(--muted);}
+.legend i{display:inline-block; width:10px; height:10px; border-radius:50%; vertical-align:middle; margin-right:4px;}
+
+/* Ergebnis-Zeile */
+.result{display:flex; flex-wrap:wrap; gap:6px 14px; justify-content:center; align-items:center; font-size:14px; color:var(--muted); min-height:30px;}
+.result b{color:var(--ink);}
+.result .formula{font-size:26px; font-weight:700; color:var(--ink); padding:0 4px;}
+.result .formula.ok{color:var(--ok);}
+
+/* ---------- Periodensystem ---------- */
+.pse-wrap{min-width:0;}
+.pse-title{font-size:13px; color:var(--muted); font-weight:700; margin:0 0 4px; text-align:center;}
+.pse{width:100%; border-collapse:separate; border-spacing:3px; table-layout:fixed;}
+.pse th{font-size:11px; color:var(--muted); font-weight:700; padding:0 0 2px;}
+.pse td{background:var(--soft); border:1px solid var(--line); border-radius:7px; text-align:center; padding:3px 0 4px; transition:background .15s, border-color .15s; position:relative;}
+.pse td.empty{background:transparent; border-color:transparent;}
+.pse td .z{font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; line-height:1.1;}
+.pse td .s{font-weight:700; font-size:16px; line-height:1.15;}
+.pse.pick td[data-z]{cursor:pointer;}
+.pse.pick td[data-z]:hover{border-color:var(--accent); background:var(--accent-weak);}
+.pse.pick-noble td[data-z]:not(.noble){opacity:.35; cursor:default;}
+.pse.pick-noble td.noble{cursor:pointer;}
+.pse.pick-noble td.noble:hover{border-color:var(--accent); background:var(--accent-weak);}
+.pse td.hl{background:var(--hi); border-color:var(--warn);}
+.pse td.good{background:var(--ok-weak); border-color:var(--ok);}
+.pse td.bad{background:var(--bad-weak); border-color:var(--bad);}
+.pse-note{font-size:12px; color:var(--muted); margin:4px 0 0; text-align:center;}
+
+/* ---------- Antworten ---------- */
+.ask{margin:6px 0 10px;}
+.ask .q{font-weight:700; margin-bottom:8px; font-size:16px;}
+.opts{display:flex; gap:8px; flex-wrap:wrap;}
+.opts.grid3{display:grid; grid-template-columns:repeat(3, minmax(0,1fr));}
+.obtn{border:1.5px solid var(--line); background:var(--card); padding:10px 14px; border-radius:11px; cursor:pointer; font-weight:700; font-size:16px; min-height:46px; -webkit-tap-highlight-color:transparent;}
+.obtn small{display:block; font-weight:500; font-size:12.5px; color:var(--muted);}
+.obtn:hover{border-color:var(--accent); background:var(--accent-weak);}
+.obtn.big{flex:1 1 160px; font-size:18px;}
+.obtn.bad{border-color:var(--bad); background:var(--bad-weak); color:var(--bad);}
+.obtn.good{border-color:var(--ok); background:var(--ok-weak); color:var(--ok);}
+.obtn.wide{grid-column:1 / -1;}
+.obtn:disabled{cursor:default;}
+.obtn:focus-visible{outline:3px solid var(--accent); outline-offset:2px;}
+.ion-preview{font-size:40px; font-weight:700; text-align:center; margin:4px 0 8px;}
+.ion-preview sup{font-size:.55em; color:var(--accent);}
+.ion-preview .slot{display:inline-block; min-width:44px; border:2px dashed var(--accent); border-radius:9px; font-size:20px; color:var(--accent); padding:0 6px; vertical-align:super; line-height:1.4;}
+
+.feedback{border-radius:12px; padding:12px 14px; margin:6px 0 14px; font-size:15px; border:1px solid var(--line); background:var(--soft);}
+.feedback.info{background:var(--accent-weak); border-color:transparent;}
+.feedback.ok{background:var(--ok-weak); border-color:transparent;}
+.feedback.bad{background:var(--bad-weak); border-color:transparent;}
+.feedback.warn{background:var(--warn-weak); border-color:transparent;}
+.feedback.success{background:var(--ok-weak); border-color:transparent; text-align:center; padding:16px 14px;}
+.feedback .hint{display:block; margin-top:6px; color:var(--muted); font-size:14px;}
+.feedback .eqn{display:block; margin-top:8px; font-size:20px; font-weight:700; color:var(--ink);}
+.praise{font-size:30px; font-weight:800; color:var(--ok); line-height:1.15; animation:pop .45s cubic-bezier(.2,1.6,.4,1);}
+.praise-sub{margin-top:4px; color:var(--ink);}
+.lvlup{margin-top:8px; font-weight:700; color:var(--accent);}
+@keyframes pop{0%{transform:scale(.6); opacity:0} 100%{transform:scale(1); opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)}}
+.shake{animation:shake .25s 2;}
+@media (prefers-reduced-motion: reduce){ .praise,.shake{animation:none} }
+
+.actions{display:flex; gap:8px; flex-wrap:wrap;}
+.btn{border:1px solid var(--line); background:var(--card); padding:9px 16px; border-radius:10px; cursor:pointer; font-weight:600;}
+.btn:hover{border-color:var(--opt-hover);}
+.btn.primary{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
+.btn.ghost{background:transparent; color:var(--muted);}
+.btn:focus-visible, .tabs button:focus-visible{outline:3px solid var(--accent); outline-offset:2px;}
+
+/* ---------- Hilfe ---------- */
+.help summary{cursor:pointer; margin:0; list-style:none; display:flex; align-items:center; justify-content:space-between;}
+.help summary::-webkit-details-marker{display:none;}
+.help summary::after{content:"▾"; color:var(--muted); font-size:14px;}
+.help[open] summary::after{content:"▴";}
+.help[open] summary{margin-bottom:10px;}
+.help ol{padding-left:20px; margin:0; font-size:14.5px;}
+.help li{margin-bottom:10px;}
+.help li:last-child{margin-bottom:0;}
+.fbox{background:var(--accent-weak); border-radius:9px; padding:8px 10px; margin:6px 0; font-weight:700; text-align:center;}
+.example{margin-top:10px; background:var(--soft); border-radius:9px; padding:8px 10px; font-size:14px;}
+table.mini{border-collapse:collapse; font-size:13.5px; margin-top:6px; width:100%;}
+table.mini td{border:1px solid var(--line); padding:3px 6px; text-align:center;}
+
+@media (max-width: 600px){
+  main{padding:10px;}
+  .card{padding:14px; border-radius:14px;}
+  .top-inner{padding:10px 12px; gap:10px;}
+  .tabs{width:100%;}
+  .tabs button{flex:1; padding:8px 6px; font-size:14px;}
+  .lvl select{width:100%;}
+  .task-title .name{font-size:19px;}
+  .obtn{padding:9px 10px; font-size:15px;}
+  .pse td .s{font-size:14px;}
+  .pse{border-spacing:2px;}
+  .bigsym{width:160px; height:160px;} .bigsym .s{font-size:58px;}
+  svg.model{max-width:250px;}
+  .stage{gap:8px; margin:0 0 6px;}
+  .task-title{margin:0 0 6px;}
+}
+#confetti{position:fixed; inset:0; pointer-events:none; z-index:100; width:100vw; height:100vh;}
+footer{max-width:1240px; margin:0 auto; padding:0 16px 24px; color:var(--muted); font-size:12.5px;}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <a class="back" href="../index.html">Übersicht</a>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">e⁻</div>
+      <div><h1>Atom oder Ion?</h1><p>Schalenmodelle lesen · Ionenladung · Oktettregel</p></div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Übung wählen">
+      <button role="tab" data-tab="p1">1 · Atom oder Ion?</button>
+      <button role="tab" data-tab="p2">2 · Ionen nach der Oktettregel</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ================= Übung 1 ================= -->
+  <section id="p1" class="layout">
+    <div class="card">
+      <div class="card-head">
+        <div class="lvl"><select id="p1-level" aria-label="Stufe wählen"></select><div class="dots" id="p1-dots"></div></div>
+        <div class="score" id="p1-score"></div>
+      </div>
+      <div class="task-title"><span class="name" id="p1-name"></span><span class="sf" id="p1-sf"></span></div>
+      <div class="steps-row">
+        <ol class="steps" id="p1-steps"></ol>
+        <div class="switches">
+          <label class="switch" title="Zuerst das Element im Periodensystem bestimmen">
+            <input type="checkbox" id="p1-elstep"><span class="track"><span class="thumb"></span></span><span class="sw-lbl">Element bestimmen</span>
+          </label>
+          <label class="switch" title="Zeigt die Anzahl der Elektronen je Schale">
+            <input type="checkbox" id="p1-count"><span class="track"><span class="thumb"></span></span><span class="sw-lbl">Zählhilfe</span>
+          </label>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="model-box">
+          <svg id="p1-svg" class="model" viewBox="-172 -172 344 344" aria-label="Schalenmodell"></svg>
+          <div class="legend"><span><i style="background:var(--nuc);border:1px solid var(--nuc-line)"></i>Kern mit Protonen (p⁺)</span><span><i style="background:var(--el)"></i>Elektron (e⁻)</span></div>
+        </div>
+        <div class="pse-wrap">
+          <div class="pse-title">Periodensystem (1.–3. Periode)</div>
+          <div id="p1-pse"></div>
+          <p class="pse-note">Zahl oben = Ordnungszahl = Anzahl der Protonen</p>
+        </div>
+      </div>
+      <div class="result" id="p1-result"></div>
+      <div class="ask" id="p1-ask"></div>
+      <div class="feedback" id="p1-fb" aria-live="polite"></div>
+      <div class="actions">
+        <button class="btn primary" id="p1-next" hidden>Nächste Aufgabe →</button>
+        <button class="btn" id="p1-solution" hidden>Lösung zeigen</button>
+        <button class="btn ghost" id="p1-skip">Überspringen</button>
+      </div>
+    </div>
+    <aside>
+      <details class="card help" open>
+        <summary>So geht's</summary>
+        <ol>
+          <li><b>Protonen ablesen.</b> Die Zahl im Kern ist die Anzahl der Protonen. Sie ist gleich der <b>Ordnungszahl</b> – daran erkennst du das Element (nicht an den Elektronen!).</li>
+          <li><b>Elektronen zählen.</b> Zähle alle Punkte auf den Schalen.</li>
+          <li><b>Vergleichen.</b>
+            <div class="fbox">Ladung = Protonen − Elektronen</div>
+            Gleich viele → ungeladen → <b>Atom</b>.<br>Ungleich viele → geladen → <b>Ion</b>.<br>
+            Mehr Protonen → positiv (z. B. 2+). Mehr Elektronen → negativ (z. B. 1−).
+          </li>
+          <li><b>Edelgaskonfiguration.</b> Ein Ion hat dieselbe Elektronenverteilung wie das Edelgas mit <b>gleich vielen Elektronen</b> (He: 2, Ne: 2·8, Ar: 2·8·8).</li>
+        </ol>
+        <div class="example"><b>Beispiel:</b> 11 Protonen, 10 Elektronen → 11 − 10 = +1 → Natrium-Ion Na⁺, Elektronenverteilung wie Neon.</div>
+      </details>
+    </aside>
+  </section>
+
+  <!-- ================= Übung 2 ================= -->
+  <section id="p2" class="layout" hidden>
+    <div class="card">
+      <div class="card-head">
+        <div class="lvl"><select id="p2-level" aria-label="Stufe wählen"></select><div class="dots" id="p2-dots"></div></div>
+        <div class="score" id="p2-score"></div>
+      </div>
+      <div class="task-title"><span class="name" id="p2-name"></span><span class="sf" id="p2-sf"></span></div>
+      <div class="steps-row"><ol class="steps" id="p2-steps"></ol></div>
+      <div class="stage">
+        <div class="model-box" id="p2-modelbox">
+          <svg id="p2-svg" class="model" viewBox="-172 -172 344 344" aria-label="Schalenmodell"></svg>
+          <div class="bigsym" id="p2-big" hidden><span class="z" id="p2-bz"></span><span class="s" id="p2-bs"></span><span class="nm" id="p2-bn"></span></div>
+          <div class="legend" id="p2-legend"><span><i style="background:var(--el)"></i>Elektron</span><span><i style="background:var(--el-out)"></i>wird abgegeben</span><span><i style="background:var(--el-new)"></i>wird aufgenommen</span></div>
+        </div>
+        <div class="pse-wrap">
+          <div class="pse-title">Periodensystem (1.–3. Periode)</div>
+          <div id="p2-pse"></div>
+          <p class="pse-note">Hauptgruppe = Anzahl der Außenelektronen</p>
+        </div>
+      </div>
+      <div class="ask" id="p2-ask"></div>
+      <div class="feedback" id="p2-fb" aria-live="polite"></div>
+      <div class="actions">
+        <button class="btn primary" id="p2-next" hidden>Nächste Aufgabe →</button>
+        <button class="btn" id="p2-solution" hidden>Lösung zeigen</button>
+        <button class="btn ghost" id="p2-skip">Überspringen</button>
+      </div>
+    </div>
+    <aside>
+      <details class="card help" open>
+        <summary>Oktettregel</summary>
+        <ol>
+          <li><b>Außenelektronen bestimmen.</b> Ihre Anzahl ist gleich der <b>Hauptgruppe</b> (I bis VIII).</li>
+          <li><b>Edelgaskonfiguration anstreben.</b> Atome geben Elektronen ab oder nehmen welche auf, bis die äußere Schale 8 Elektronen hat (Oktett) – wie beim nächsten Edelgas.
+            <table class="mini"><tr><td>I–III</td><td>geben 1–3 e⁻ <b>ab</b></td><td>→ positives Ion</td></tr><tr><td>V–VII</td><td>nehmen 3–1 e⁻ <b>auf</b></td><td>→ negatives Ion</td></tr><tr><td>VIII</td><td colspan="2">Edelgase: schon Oktett → kein Ion</td></tr></table>
+          </li>
+          <li><b>Lithium und Beryllium</b> geben ihre Außenelektronen ab. Übrig bleibt die innerste Schale mit 2 Elektronen – wie bei Helium.</li>
+          <li><b>Ladung</b> = Anzahl der abgegebenen Elektronen (positiv) bzw. der aufgenommenen Elektronen (negativ).</li>
+        </ol>
+        <div class="example"><b>Beispiele:</b> Mg → Mg²⁺ + 2 e⁻ &nbsp;·&nbsp; Cl + e⁻ → Cl⁻</div>
+        <p class="pse-note" style="text-align:left;margin-top:8px">Bor, Kohlenstoff und Silicium (III./IV. Hauptgruppe, Nichtmetalle) bilden normalerweise keine einfachen Ionen und kommen hier nicht vor.</p>
+      </details>
+    </aside>
+  </section>
+</main>
+<footer>Tipp: Mit der Eingabetaste kommt die nächste Aufgabe.</footer>
+<canvas id="confetti"></canvas>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   1) Elemente der 1.–3. Periode
+   ===================================================================== */
+const EL = [null,
+  ['H','Wasserstoff',1],['He','Helium',8],
+  ['Li','Lithium',1],['Be','Beryllium',2],['B','Bor',3],['C','Kohlenstoff',4],['N','Stickstoff',5],['O','Sauerstoff',6],['F','Fluor',7],['Ne','Neon',8],
+  ['Na','Natrium',1],['Mg','Magnesium',2],['Al','Aluminium',3],['Si','Silicium',4],['P','Phosphor',5],['S','Schwefel',6],['Cl','Chlor',7],['Ar','Argon',8]
+].map((e, z) => e && { z, s: e[0], name: e[1], g: e[2] });
+const PSE_ROWS = [[1,null,null,null,null,null,null,2],[3,4,5,6,7,8,9,10],[11,12,13,14,15,16,17,18]];
+const GROUP_ROMAN = ['I','II','III','IV','V','VI','VII','VIII'];
+const NOBLE = { 2: 2, 10: 10, 18: 18 };              // Elektronenzahl → Ordnungszahl des Edelgases
+const ION_NAME = { 1:{'1':'Wasserstoff-Ion (Proton)','-1':'Hydrid-Ion'}, 3:{'1':'Lithium-Ion'}, 4:{'2':'Beryllium-Ion'}, 7:{'-3':'Nitrid-Ion'},
+  8:{'-2':'Oxid-Ion'}, 9:{'-1':'Fluorid-Ion'}, 11:{'1':'Natrium-Ion'}, 12:{'2':'Magnesium-Ion'}, 13:{'3':'Aluminium-Ion'},
+  15:{'-3':'Phosphid-Ion'}, 16:{'-2':'Sulfid-Ion'}, 17:{'-1':'Chlorid-Ion'} };
+const MINUS = '−';
+const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻' };
+const chargeTxt = q => q === 0 ? '0' : (Math.abs(q) === 1 ? '' : Math.abs(q)) + (q > 0 ? '+' : MINUS);   // 2+, −, 3−
+const chargeLong = q => q === 0 ? 'keine Ladung' : Math.abs(q) + (q > 0 ? '+' : MINUS);                  // 1+, 2−
+const ionSym = (s, q) => s + (q === 0 ? '' : String((Math.abs(q) === 1 ? '' : Math.abs(q)) + (q > 0 ? '+' : '-')).split('').map(c => SUP[c]).join(''));
+const shellsOf = n => { const a = [Math.min(n, 2), Math.min(Math.max(n - 2, 0), 8), Math.max(n - 10, 0)]; while (a.length && a[a.length - 1] === 0) a.pop(); return a; };
+const shellTxt = n => shellsOf(n).join(' · ') || '0';
+const ionName = (z, q) => q === 0 ? EL[z].name + '-Atom' : ((ION_NAME[z] || {})[String(q)] || EL[z].name + '-Ion');
+
+/* =====================================================================
+   2) Aufgaben
+   Übung 1: [Protonen, Elektronen, Art]   Übung 2: [Ordnungszahl, Art]
+   ===================================================================== */
+const ATOMS_1 = [1,2,3,4,5,6,7,8,9,10].map(z => [z, z, 'Atom']);
+const ATOMS_2 = [11,12,13,14,15,16,17,18].map(z => [z, z, 'Atom']);
+const IONS_1 = [[3,2],[4,2],[7,10],[8,10],[9,10]].map(([z, e]) => [z, e, 'Ion']);
+const IONS_2 = [[11,10],[12,10],[13,10],[15,18],[16,18],[17,18]].map(([z, e]) => [z, e, 'Ion']);
+const P1_LEVELS = [
+  { name: 'Einstieg: 1. und 2. Periode', count: 5, noble: 0, items: [...ATOMS_1, ...IONS_1] },
+  { name: '3. Periode', count: 5, noble: 0, items: [...ATOMS_2, ...IONS_2, [8,10,'Ion'], [9,10,'Ion']] },
+  { name: 'Mit Edelgaskonfiguration', count: 5, noble: 1, items: [...IONS_1, ...IONS_2, [2,2,'Atom'],[10,10,'Atom'],[18,18,'Atom'],[11,11,'Atom'],[17,17,'Atom'],[8,8,'Atom']] },
+  { name: 'Verwechslungsgefahr', count: 6, noble: .5, items: [
+      [2,2,'2 e⁻'],[3,2,'2 e⁻'],[4,2,'2 e⁻'],[1,2,'2 e⁻'],
+      [10,10,'10 e⁻'],[11,10,'10 e⁻'],[12,10,'10 e⁻'],[13,10,'10 e⁻'],[9,10,'10 e⁻'],[8,10,'10 e⁻'],[7,10,'10 e⁻'],
+      [18,18,'18 e⁻'],[17,18,'18 e⁻'],[16,18,'18 e⁻'],[15,18,'18 e⁻'],
+      [1,0,'Sonderfall'],[1,1,'Sonderfall']] },
+];
+const P2_ATOMS = [3,4,7,8,9,11,12,13,15,16,17];
+const kind2 = z => EL[z].g <= 3 ? 'Metall' : EL[z].g === 8 ? 'Edelgas' : 'Nichtmetall';
+const P2_LEVELS = [
+  { name: 'Mit Schalenmodell', count: 5, model: true, items: P2_ATOMS.map(z => [z, kind2(z)]) },
+  { name: 'Nur mit Periodensystem', count: 5, model: false, items: P2_ATOMS.map(z => [z, kind2(z)]) },
+  { name: 'Mit Edelgasen', count: 5, model: false, items: [...P2_ATOMS, 2, 10, 18].map(z => [z, kind2(z)]) },
+];
+const PRAISE = ['Gut gemacht!', 'Nice!', 'Super!', 'Klasse!', 'Stark!', 'Perfekt!', 'Spitze!', 'Bravo!', 'Weiter so!',
+  'Hervorragend!', 'Sehr gut!', 'Top!', 'Genial!', 'Richtig stark!', 'Läuft bei dir!', 'Volltreffer!', 'Ausgezeichnet!'];
+
+/* =====================================================================
+   3) Hilfsfunktionen, Fortschritt, Speichern (wie „Oxidationszahlen üben“)
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const SVGNS = 'http://www.w3.org/2000/svg';
+function sv(tag, attrs, parent){ const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function hx(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+
+const STORE_KEY = 'atom-oder-ion-v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (e) { saved = {}; }
+const settings = { tab: saved.tab === 'p2' ? 'p2' : 'p1', elStep: saved.elStep !== false, count: saved.count === true };
+function makeProgress(s){ const P = Object.assign({ level: 0, inLevel: 0, solved: 0, perfect: 0, streak: 0 }, s || {}); P.queue = []; P.queueKey = null; P.cur = null; return P; }
+const P1 = makeProgress(saved.p1), P2 = makeProgress(saved.p2);
+[[P1, P1_LEVELS], [P2, P2_LEVELS]].forEach(([P, L]) => { if (P.level !== 'mix' && !(Number.isInteger(P.level) && P.level >= 0 && P.level < L.length)) { P.level = 0; P.inLevel = 0; } });
+function save(){
+  const snap = P => ({ level: P.level, inLevel: P.inLevel, solved: P.solved, perfect: P.perfect, streak: P.streak });
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ tab: settings.tab, elStep: settings.elStep, count: settings.count, p1: snap(P1), p2: snap(P2) })); } catch (e) {}
+}
+/* Aufgabenarten reihum abwechseln, nie dieselbe Aufgabe direkt hintereinander */
+function buildQueue(pool){
+  const byKind = new Map();
+  pool.forEach(it => { const k = it[it.length - 1]; if (!byKind.has(k)) byKind.set(k, []); byKind.get(k).push(it); });
+  const groups = [...byKind.values()].map(g => shuffle(g.slice()));
+  const order = []; let last = -1;
+  while (groups.some(g => g.length)) {
+    const round = shuffle(groups.map((g, i) => i).filter(i => groups[i].length));
+    if (round.length > 1 && round[0] === last) round.push(round.shift());
+    round.forEach(i => order.push(groups[i].pop()));
+    last = round[round.length - 1];
+  }
+  return order.reverse();
+}
+function pickItem(P, LEVELS){
+  const key = String(P.level);
+  if (!P.queue.length || P.queueKey !== key) {
+    const pool = P.level === 'mix' ? LEVELS.flatMap(l => l.items) : LEVELS[P.level].items;
+    P.queue = buildQueue(pool); P.queueKey = key;
+    if (P.queue.length > 1 && P.cur && String(P.queue[P.queue.length - 1]) === String(P.cur)) P.queue.unshift(P.queue.pop());
+  }
+  P.cur = P.queue.pop();
+  return P.cur;
+}
+function advance(P, LEVELS){
+  if (P.level === 'mix') return '';
+  P.inLevel++;
+  if (P.inLevel >= LEVELS[P.level].count) {
+    if (P.level < LEVELS.length - 1) { P.level++; P.inLevel = 0; P.queue = []; return '⭐ Stufe ' + P.level + ' geschafft! Weiter mit Stufe ' + (P.level + 1) + ': ' + LEVELS[P.level].name + '.'; }
+    P.level = 'mix'; P.inLevel = 0; P.queue = [];
+    return '🏆 Alle Stufen geschafft! Ab jetzt kommen gemischte Aufgaben aus allen Stufen.';
+  }
+  return '';
+}
+function fillLevelSelect(sel, LEVELS){
+  sel.innerHTML = '';
+  LEVELS.forEach((L, i) => { const o = hx('option', null, 'Stufe ' + (i + 1) + ' · ' + L.name); o.value = String(i); sel.appendChild(o); });
+  const o = hx('option', null, 'Mix · alle Stufen'); o.value = 'mix'; sel.appendChild(o);
+}
+function renderHead(P, LEVELS, sel, dots, score){
+  sel.value = String(P.level); dots.innerHTML = '';
+  if (P.level !== 'mix') {
+    const n = LEVELS[P.level].count;
+    for (let i = 0; i < n; i++) { const d = hx('i'); if (i < P.inLevel) d.className = 'on'; dots.appendChild(d); }
+    dots.appendChild(hx('span', null, P.inLevel + '/' + n));
+  }
+  score.innerHTML = '<span>✓ <b>' + P.solved + '</b> gelöst</span><span>★ <b>' + P.perfect + '</b> fehlerfrei</span>' + (P.streak >= 2 ? '<span>🔥 <b>' + P.streak + '</b> in Folge</span>' : '');
+}
+function setFb(box, type, html){ box.className = 'feedback ' + type; box.innerHTML = html; }
+let lastPraise = '';
+function praiseHtml(perfect, lvlMsg, streak, extra){
+  let p; do { p = PRAISE[Math.floor(Math.random() * PRAISE.length)]; } while (p === lastPraise);
+  lastPraise = p;
+  let sub = perfect ? 'Fehlerfrei gelöst!' : 'Alles richtig!';
+  if (perfect && streak >= 3) sub += ' 🔥 ' + streak + ' Aufgaben in Folge fehlerfrei.';
+  return '<div class="praise">' + p + '</div><div class="praise-sub">' + sub + '</div>' + (extra || '') + (lvlMsg ? '<div class="lvlup">' + lvlMsg + '</div>' : '');
+}
+function shakeEl(el){ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+
+/* =====================================================================
+   4) Schalenmodell zeichnen (auch animiert)
+   ===================================================================== */
+const SHELL_R = [52, 88, 124];
+/* Positionen: K-Schale oben/unten; L/M zuerst einzeln an 4 Stellen, dann paarweise */
+function slots(si, n){
+  const r = SHELL_R[si], out = [];
+  if (si === 0) { [-90, 90].slice(0, n).forEach(a => out.push(a)); }
+  else {
+    const dirs = [-90, 0, 90, 180], pairs = Math.max(0, n - 4);
+    dirs.forEach((d, k) => { if (k >= n) return; if (k < pairs) { out.push(d - 11, d + 11); } else out.push(d); });
+  }
+  return out.map(a => ({ x: Math.cos(a * Math.PI / 180) * r, y: Math.sin(a * Math.PI / 180) * r, a }));
+}
+function electronList(n){ const sh = shellsOf(n), L = []; sh.forEach((cnt, si) => slots(si, cnt).forEach(p => L.push(Object.assign({ si }, p)))); return L; }
+/* opts: { count:bool, shellsShown:int, extra:[{x,y,cls,al}], shellAlpha:[..] } */
+function drawModel(svg, z, n, opts){
+  opts = opts || {};
+  svg.textContent = '';
+  const sh = shellsOf(n), nShow = Math.max(sh.length, opts.shellsShown || 0);
+  for (let si = 0; si < nShow; si++) {
+    const al = opts.shellAlpha && opts.shellAlpha[si] != null ? opts.shellAlpha[si] : 1;
+    sv('circle', { cx: 0, cy: 0, r: SHELL_R[si], class: 'shell' + ((sh[si] || 0) === 0 ? ' fade' : ''), opacity: al }, svg);
+  }
+  sv('circle', { cx: 0, cy: 0, r: 32, class: 'nuc' }, svg);
+  sv('text', { x: 0, y: 4, class: 'nuc-n' }, svg).textContent = z;
+  sv('text', { x: 0, y: 20, class: 'nuc-p' }, svg).textContent = 'p⁺';
+  (opts.list || electronList(n)).forEach(e => sv('circle', { cx: e.x.toFixed(1), cy: e.y.toFixed(1), r: 7.5, class: 'e' + (e.cls ? ' ' + e.cls : ''), opacity: e.al == null ? 1 : e.al }, svg));
+  (opts.extra || []).forEach(e => sv('circle', { cx: e.x.toFixed(1), cy: e.y.toFixed(1), r: 7.5, class: 'e ' + (e.cls || ''), opacity: e.al == null ? 1 : e.al }, svg));
+  if (opts.count) sh.forEach((cnt, si) => {
+    const r = SHELL_R[si], a = -135 * Math.PI / 180;
+    const t = sv('text', { x: (Math.cos(a) * r - 8).toFixed(1), y: (Math.sin(a) * r - 8).toFixed(1), class: 'cnt' }, svg); t.textContent = cnt;
+  });
+  if (n === 0) sv('text', { x: 0, y: 70, class: 'lbl' }, svg).textContent = 'keine Elektronen';
+}
+let animId = 0;
+/* Übergang von n0 zu n1 Elektronen animieren (abgeben: rot nach außen, aufnehmen: orange von außen) */
+function animateModel(svg, z, n0, n1, done){
+  const my = ++animId, L0 = electronList(n0), L1 = electronList(n1), dur = 1400, t0 = performance.now();
+  const sh0 = shellsOf(n0).length;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const step = now => {
+    if (my !== animId) return;
+    let t = reduce ? 1 : Math.min(1, (now - t0) / dur); const e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    let list, extra = [];
+    if (n1 < n0) {   // abgeben: letzte Elektronen fliegen weg
+      list = L0.slice(0, n1).map((p, i) => { const q = L1[i]; return { x: p.x + (q.x - p.x) * e, y: p.y + (q.y - p.y) * e }; });
+      L0.slice(n1).forEach(p => { const k = 1 + e * 0.32; extra.push({ x: p.x * k, y: p.y * k, cls: 'out', al: 1 - Math.max(0, (t - .55) / .45) }); });
+      drawModel(svg, z, n1, { list, extra, shellsShown: sh0, shellAlpha: [1, 1, 1].map((v, si) => si < shellsOf(n1).length ? 1 : 1 - e) });
+    } else {         // aufnehmen: neue Elektronen kommen von außen
+      list = L1.map((q, i) => {
+        if (i < n0) { const p = L0[i]; return { x: p.x + (q.x - p.x) * e, y: p.y + (q.y - p.y) * e }; }
+        const k = 1 + (1 - e) * 0.32; return { x: q.x * k, y: q.y * k, cls: 'new', al: Math.min(1, t * 2) };
+      });
+      drawModel(svg, z, n1, { list });
+    }
+    if (t < 1) requestAnimationFrame(step); else { if (n1 > n0) drawModel(svg, z, n1, { list: L1.map((q, i) => i >= n0 ? Object.assign({ cls: 'new' }, q) : q) }); else drawModel(svg, z, n1); if (done) done(); }
+  };
+  requestAnimationFrame(step);
+}
+
+/* =====================================================================
+   5) Periodensystem
+   ===================================================================== */
+function renderPSE(box, onPick){
+  const t = hx('table', 'pse');
+  const thead = hx('thead'), tr = hx('tr'); GROUP_ROMAN.forEach(g => tr.appendChild(hx('th', null, g))); thead.appendChild(tr); t.appendChild(thead);
+  const tb = hx('tbody');
+  PSE_ROWS.forEach(row => {
+    const r = hx('tr');
+    row.forEach(z => {
+      const td = hx('td');
+      if (!z) td.className = 'empty';
+      else {
+        td.dataset.z = z; if (EL[z].g === 8) td.classList.add('noble');
+        td.appendChild(hx('div', 'z', String(z))); td.appendChild(hx('div', 's', EL[z].s));
+        td.title = EL[z].name + ' · Ordnungszahl ' + z;
+        td.addEventListener('click', () => onPick && onPick(z, td));
+      }
+      r.appendChild(td);
+    });
+    tb.appendChild(r);
+  });
+  t.appendChild(tb); box.innerHTML = ''; box.appendChild(t);
+  return t;
+}
+function psePaint(t, mode, marks){
+  t.classList.toggle('pick', mode === 'pick'); t.classList.toggle('pick-noble', mode === 'noble');
+  t.querySelectorAll('td[data-z]').forEach(td => { td.classList.remove('hl', 'good', 'bad'); const m = marks && marks[td.dataset.z]; if (m) td.classList.add(m); });
+}
+
+/* =====================================================================
+   6) Übung 1 – Atom oder Ion?
+   ===================================================================== */
+const U1 = { svg: $('#p1-svg'), fb: $('#p1-fb'), name: $('#p1-name'), sf: $('#p1-sf'), steps: $('#p1-steps'), ask: $('#p1-ask'), result: $('#p1-result'),
+  next: $('#p1-next'), sol: $('#p1-solution'), skip: $('#p1-skip'), level: $('#p1-level'), dots: $('#p1-dots'), score: $('#p1-score') };
+const T1 = {};
+const pse1 = renderPSE($('#p1-pse'), (z, td) => p1Answer(z, td));
+const STEP_LABEL = { el: 'Element', kind: 'Atom oder Ion?', charge: 'Ionenladung', noble: 'Edelgaskonfiguration' };
+
+function p1New(){
+  const [z, n] = pickItem(P1, P1_LEVELS);
+  const lvl = P1.level === 'mix' ? { noble: .5 } : P1_LEVELS[P1.level];
+  const q = z - n, isIon = q !== 0;
+  const askNoble = isIon && NOBLE[n] !== undefined && Math.random() < lvl.noble;
+  const steps = []; if (settings.elStep) steps.push('el'); steps.push('kind'); if (isIon) steps.push('charge'); if (askNoble) steps.push('noble');
+  Object.assign(T1, { z, n, q, isIon, askNoble, steps, si: 0, ans: {}, fails: 0, totalFails: 0, usedSolution: false, phase: 'input', pseMarks: {} });
+  setFb(U1.fb, 'info', steps[0] === 'el' ? '<b>Schritt 1:</b> Welches Element ist das? Lies die Protonenzahl im Kern ab und klicke das Element im Periodensystem an.'
+                                          : '<b>Schritt 1:</b> Vergleiche die Anzahl der Protonen und der Elektronen: Ist das Teilchen ein Atom oder ein Ion?');
+  p1Render();
+}
+function cur1(){ return T1.steps[T1.si]; }
+function nudge(el){ if (window.innerWidth < 700 && el && el.getBoundingClientRect().bottom > window.innerHeight) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+function p1Render(){
+  const finished = T1.phase !== 'input';
+  drawModel(U1.svg, T1.z, T1.n, { count: settings.count || T1.showCount });
+  U1.name.textContent = finished ? ionName(T1.z, T1.q) : 'Was zeigt dieses Schalenmodell?';
+  U1.sf.textContent = finished ? ionSym(EL[T1.z].s, T1.q) : '';
+  // Schritt-Chips (nur erledigte + aktueller Schritt sichtbar)
+  U1.steps.innerHTML = '';
+  T1.steps.forEach((s, i) => {
+    if (i > T1.si && !finished) return;
+    const li = hx('li', i < T1.si || finished ? 'done' : 'active');
+    li.appendChild(hx('span', 'n', String(i + 1))); li.appendChild(document.createTextNode(STEP_LABEL[s]));
+    if (T1.ans[s] != null) { const v = hx('span', 'v', ' ' + fmtAns(s, T1.ans[s])); li.appendChild(v); }
+    U1.steps.appendChild(li);
+  });
+  // Ergebniszeile
+  U1.result.innerHTML = '';
+  const add = (lbl, val) => { const s = hx('span'); s.innerHTML = lbl + ' <b>' + val + '</b>'; U1.result.appendChild(s); };
+  add('Protonen:', T1.z);
+  if (T1.ans.el != null || finished) add('Element:', EL[T1.z].s);
+  if (T1.ans.kind != null || finished) add('Teilchen:', T1.isIon ? 'Ion' : 'Atom');
+  if (finished) { const f = hx('span', 'formula ok', ionSym(EL[T1.z].s, T1.q)); U1.result.appendChild(f); if (T1.isIon && NOBLE[T1.n] !== undefined) add('Elektronen wie', EL[NOBLE[T1.n]].name); }
+  // Periodensystem
+  const mode = finished ? '' : cur1() === 'el' ? 'pick' : cur1() === 'noble' ? 'noble' : '';
+  const marks = Object.assign({}, T1.pseMarks);
+  if (T1.ans.el != null || finished) marks[T1.z] = marks[T1.z] || 'hl';
+  if (finished && T1.isIon && NOBLE[T1.n] !== undefined) marks[NOBLE[T1.n]] = 'good';
+  psePaint(pse1, mode, marks);
+  // Antwortbereich
+  U1.ask.innerHTML = '';
+  if (!finished) {
+    const s = cur1();
+    if (s === 'el') { U1.ask.appendChild(hx('div', 'q', 'Welches Element? → Klicke im Periodensystem.')); }
+    if (s === 'kind') {
+      U1.ask.appendChild(hx('div', 'q', 'Atom oder Ion?'));
+      const o = hx('div', 'opts');
+      [['atom', 'Atom', 'ungeladen'], ['ion', 'Ion', 'geladen']].forEach(([v, t, sub]) => { const b = hx('button', 'obtn big'); b.innerHTML = t + '<small>' + sub + '</small>'; b.type = 'button'; b.onclick = () => p1Answer(v, b); o.appendChild(b); });
+      U1.ask.appendChild(o);
+    }
+    if (s === 'charge') {
+      U1.ask.appendChild(hx('div', 'q', 'Welche Ladung hat das Ion?'));
+      const o = hx('div', 'opts grid3');
+      [-3, -2, -1, 1, 2, 3].forEach(v => { const b = hx('button', 'obtn', chargeLong(v)); b.type = 'button'; b.onclick = () => p1Answer(v, b); o.appendChild(b); });
+      U1.ask.appendChild(o);
+    }
+    if (s === 'noble') {
+      U1.ask.appendChild(hx('div', 'q', 'Welche Edelgaskonfiguration hat ' + ionSym(EL[T1.z].s, T1.q) + '? (Auch im Periodensystem anklickbar.)'));
+      const o = hx('div', 'opts grid3');
+      [2, 10, 18].forEach(z => { const b = hx('button', 'obtn'); b.innerHTML = EL[z].name + '<small>' + EL[z].s + ' · ' + shellTxt(z) + '</small>'; b.type = 'button'; b.onclick = () => p1Answer(z, b); o.appendChild(b); });
+      U1.ask.appendChild(o);
+    }
+  }
+  U1.next.hidden = !finished; U1.skip.hidden = finished;
+  U1.sol.hidden = finished || T1.fails < 3;
+  renderHead(P1, P1_LEVELS, U1.level, U1.dots, U1.score);
+}
+function fmtAns(s, v){
+  if (s === 'el') return EL[v].s;
+  if (s === 'kind') return v === 'ion' ? 'Ion' : 'Atom';
+  if (s === 'charge') return chargeLong(v);
+  if (s === 'noble') return EL[v].s;
+  return '';
+}
+function p1Answer(v, el){
+  if (T1.phase !== 'input') return;
+  const s = cur1();
+  if (s === 'el' && typeof v !== 'number') return;
+  if (s === 'noble' && typeof v === 'number' && EL[v].g !== 8) return;
+  if ((s === 'kind' || s === 'charge') && el && el.tagName === 'TD') return;
+  const correct = s === 'el' ? T1.z : s === 'kind' ? (T1.isIon ? 'ion' : 'atom') : s === 'charge' ? T1.q : NOBLE[T1.n];
+  if (v === correct) {
+    T1.ans[s] = v; T1.si++; T1.fails = 0; T1.pseMarks = {}; T1.showCount = false;
+    if (T1.si >= T1.steps.length) return p1Success();
+    const nxt = cur1();
+    const msg = { kind: '<b>Richtig ✓</b> Jetzt: Atom oder Ion? Vergleiche Protonen und Elektronen.',
+      charge: '<b>Richtig, ein Ion ✓</b> Welche Ladung hat es? Ladung = Protonen − Elektronen.',
+      noble: '<b>Richtig ✓</b> Letzter Schritt: Welches Edelgas hat genauso viele Elektronen?' }[nxt];
+    setFb(U1.fb, 'ok', msg); p1Render(); nudge(U1.fb); return;
+  }
+  // falsch
+  T1.fails++; T1.totalFails++;
+  if (el) { el.classList.add('bad'); shakeEl(el); }
+  if (s === 'el' || s === 'noble') T1.pseMarks[v] = 'bad';
+  const P = T1.z, E = T1.n;
+  let msg = '', hint = '';
+  if (s === 'el') {
+    msg = 'Das ist nicht das richtige Element.';
+    if (v === E && E !== P) hint = 'Du hast nach der <b>Elektronenzahl</b> gesucht. Das Element erkennst du aber an der <b>Protonenzahl</b> im Kern!';
+    else hint = T1.fails >= 2 ? 'Im Kern stehen ' + P + ' Protonen → Ordnungszahl ' + P + '.' : 'Tipp: Anzahl der Protonen = Ordnungszahl (die kleine Zahl im Periodensystem).';
+  }
+  if (s === 'kind') {
+    msg = 'Leider falsch.';
+    if (T1.fails === 1) hint = 'Zähle die Elektronen und vergleiche mit der Zahl der Protonen im Kern. Gleich viele → Atom, ungleich viele → Ion.';
+    else { T1.showCount = true; hint = 'Elektronen je Schale sind jetzt eingeblendet: ' + shellTxt(E) + ' = ' + E + ' Elektronen. Protonen: ' + P + '.'; }
+  }
+  if (s === 'charge') {
+    msg = 'Die Ladung stimmt noch nicht.';
+    if (Math.abs(v) === Math.abs(T1.q)) hint = 'Der Betrag stimmt, aber das <b>Vorzeichen</b> nicht. ' + (T1.q > 0 ? 'Es gibt mehr Protonen (+) als Elektronen (−) → positiv.' : 'Es gibt mehr Elektronen (−) als Protonen (+) → negativ.');
+    else if (T1.fails === 1) hint = 'Ladung = Protonen − Elektronen.';
+    else { T1.showCount = true; hint = P + ' Protonen − ' + E + ' Elektronen = ' + (P - E > 0 ? '+' : '') + (P - E) + '.'; }
+  }
+  if (s === 'noble') {
+    msg = 'Das ist nicht das passende Edelgas.';
+    hint = T1.fails === 1 ? 'Das Edelgas muss genauso viele Elektronen haben wie das Ion.' : 'Das Ion hat ' + E + ' Elektronen (' + shellTxt(E) + '). Welches Edelgas hat ebenfalls ' + E + ' Elektronen?';
+  }
+  if (T1.fails >= 3) hint += ' Wenn du nicht weiterkommst: „Lösung zeigen“.';
+  setFb(U1.fb, 'bad', msg + '<span class="hint">' + hint + '</span>');
+  setTimeout(() => { if (T1.phase === 'input') p1Render(); }, 650);
+  if (T1.fails >= 3) U1.sol.hidden = false;
+}
+function p1Explain(){
+  const s = EL[T1.z].s, sym = ionSym(s, T1.q);
+  if (!T1.isIon) return '<span class="hint">' + T1.z + ' Protonen und ' + T1.n + ' Elektronen → ungeladen: ' + EL[T1.z].name + '-<b>Atom</b>' + (EL[T1.z].g === 8 ? ' (Edelgas – auch ohne Ladung hat es eine volle Außenschale).' : '.') + '</span>';
+  let t = T1.z + ' Protonen − ' + T1.n + ' Elektronen = ' + (T1.q > 0 ? '+' : MINUS) + Math.abs(T1.q) + ' → <b>' + sym + '</b> (' + ionName(T1.z, T1.q) + ')';
+  if (NOBLE[T1.n] !== undefined) t += ', Elektronenverteilung wie ' + EL[NOBLE[T1.n]].name + ' (' + shellTxt(T1.n) + ').';
+  if (T1.n === 0) t += ' – ein Wasserstoff-Ion hat gar keine Elektronen mehr: Es ist ein einzelnes Proton.';
+  return '<span class="hint">' + t + '</span>';
+}
+function p1Success(){
+  T1.phase = 'done';
+  const perfect = T1.totalFails === 0 && !T1.usedSolution;
+  P1.solved++; if (perfect) { P1.perfect++; P1.streak++; } else P1.streak = 0;
+  const lvl = advance(P1, P1_LEVELS);
+  setFb(U1.fb, 'success', praiseHtml(perfect, lvl, P1.streak, p1Explain()));
+  p1Render(); save(); confetti(); U1.next.focus({ preventScroll: true });
+}
+function p1Solution(){
+  T1.usedSolution = true; P1.streak = 0;
+  T1.steps.forEach(s => { T1.ans[s] = s === 'el' ? T1.z : s === 'kind' ? (T1.isIon ? 'ion' : 'atom') : s === 'charge' ? T1.q : NOBLE[T1.n]; });
+  T1.phase = 'revealed'; T1.si = T1.steps.length; T1.pseMarks = {};
+  setFb(U1.fb, 'warn', '<b>Lösung:</b>' + p1Explain());
+  p1Render(); save(); U1.next.focus({ preventScroll: true });
+}
+U1.next.addEventListener('click', p1New);
+U1.sol.addEventListener('click', p1Solution);
+U1.skip.addEventListener('click', () => { P1.streak = 0; save(); p1New(); });
+U1.level.addEventListener('change', () => { const v = U1.level.value; P1.level = v === 'mix' ? 'mix' : +v; P1.inLevel = 0; P1.queue = []; save(); p1New(); });
+const elBox = $('#p1-elstep'), cntBox = $('#p1-count');
+elBox.checked = settings.elStep; cntBox.checked = settings.count;
+elBox.addEventListener('change', () => { settings.elStep = elBox.checked; save(); if (T1.phase === 'input') { P1.queue.push(P1.cur); p1New(); } });
+cntBox.addEventListener('change', () => { settings.count = cntBox.checked; save(); p1Render(); });
+
+/* =====================================================================
+   7) Übung 2 – Ionen nach der Oktettregel
+   ===================================================================== */
+const U2 = { svg: $('#p2-svg'), big: $('#p2-big'), fb: $('#p2-fb'), name: $('#p2-name'), sf: $('#p2-sf'), steps: $('#p2-steps'), ask: $('#p2-ask'),
+  next: $('#p2-next'), sol: $('#p2-solution'), skip: $('#p2-skip'), level: $('#p2-level'), dots: $('#p2-dots'), score: $('#p2-score'), legend: $('#p2-legend') };
+const T2 = {};
+const pse2 = renderPSE($('#p2-pse'), null);
+const ACTIONS = [[-1,'gibt 1 e⁻ ab'],[-2,'gibt 2 e⁻ ab'],[-3,'gibt 3 e⁻ ab'],[1,'nimmt 1 e⁻ auf'],[2,'nimmt 2 e⁻ auf'],[3,'nimmt 3 e⁻ auf'],[0,'nichts – hat schon Edelgaskonfiguration']];
+const actText = d => (ACTIONS.find(a => a[0] === d) || [0, ''])[1];
+
+function p2New(){
+  const [z] = pickItem(P2, P2_LEVELS);
+  const lvl = P2.level === 'mix' ? { model: Math.random() < .4 } : P2_LEVELS[P2.level];
+  const g = EL[z].g, d = g <= 3 ? -g : g === 8 ? 0 : 8 - g;     // Änderung der Elektronenzahl
+  Object.assign(T2, { z, d, q: -d, model: lvl.model, step: 'act', ans: {}, fails: 0, totalFails: 0, usedSolution: false, phase: 'input', animating: false });
+  animId++;
+  setFb(U2.fb, 'info', '<b>Schritt 1:</b> Was macht ein ' + EL[z].name + '-Atom, um eine Edelgaskonfiguration zu erreichen?' + (lvl.model ? ' Schau auf die äußere Schale.' : ' Nutze die Hauptgruppe im Periodensystem.'));
+  p2Render();
+}
+function p2Render(){
+  const finished = T2.phase !== 'input', E = EL[T2.z];
+  U2.name.textContent = finished ? (T2.d === 0 ? E.name + ' bildet kein Ion' : E.name + ' bildet ' + ionSym(E.s, T2.q)) : 'Welches Ion bildet ' + E.name + '?';
+  U2.sf.textContent = E.s + ' · Ordnungszahl ' + T2.z;
+  const showModel = T2.model || T2.ans.act != null || finished;
+  U2.svg.hidden = !showModel; U2.big.hidden = showModel; U2.legend.hidden = !showModel;
+  if (!showModel) { $('#p2-bz').textContent = T2.z; $('#p2-bs').textContent = E.s; $('#p2-bn').textContent = E.name; }
+  else if (!T2.animating) drawModel(U2.svg, T2.z, T2.ans.act != null || finished ? T2.z + T2.d : T2.z, {});
+  const marks = {}; marks[T2.z] = 'hl'; psePaint(pse2, '', marks);
+  // Schritte
+  U2.steps.innerHTML = '';
+  const st = ['act']; if (T2.d !== 0 && (T2.step === 'formula' || finished)) st.push('formula');
+  st.forEach((s, i) => {
+    const active = !finished && T2.step === s, done = finished || (s === 'act' && T2.ans.act != null);
+    const li = hx('li', done ? 'done' : active ? 'active' : '');
+    li.appendChild(hx('span', 'n', String(i + 1))); li.appendChild(document.createTextNode(s === 'act' ? 'Elektronen abgeben oder aufnehmen?' : 'Ionenformel'));
+    U2.steps.appendChild(li);
+  });
+  U2.ask.innerHTML = '';
+  if (!finished && T2.step === 'act') {
+    U2.ask.appendChild(hx('div', 'q', 'Was passiert nach der Oktettregel?'));
+    const o = hx('div', 'opts grid3');
+    ACTIONS.forEach(([v, t]) => { const b = hx('button', 'obtn' + (v === 0 ? ' wide' : ''), t); b.type = 'button'; b.onclick = () => p2Answer(v, b); o.appendChild(b); });
+    U2.ask.appendChild(o);
+  }
+  if (!finished && T2.step === 'formula') {
+    U2.ask.appendChild(hx('div', 'q', 'Wie lautet die Ionenformel?'));
+    const pv = hx('div', 'ion-preview'); pv.innerHTML = E.s + '<span class="slot">?</span>'; U2.ask.appendChild(pv);
+    const o = hx('div', 'opts grid3');
+    [-3, -2, -1, 1, 2, 3].forEach(v => { const b = hx('button', 'obtn', ionSym(E.s, v)); b.type = 'button'; b.onclick = () => p2Answer(v, b); o.appendChild(b); });
+    U2.ask.appendChild(o);
+  }
+  U2.next.hidden = !finished; U2.skip.hidden = finished;
+  U2.sol.hidden = finished || T2.fails < 3;
+  renderHead(P2, P2_LEVELS, U2.level, U2.dots, U2.score);
+}
+function equation(){
+  const E = EL[T2.z], n = Math.abs(T2.d), ion = ionSym(E.s, T2.q), e = (n > 1 ? n + ' ' : '') + 'e⁻';
+  if (T2.d === 0) return E.s + ' bildet kein Ion';
+  return T2.d < 0 ? E.s + ' → ' + ion + ' + ' + e : E.s + ' + ' + e + ' → ' + ion;
+}
+function p2Explain(){
+  const E = EL[T2.z], gR = GROUP_ROMAN[E.g - 1];
+  if (T2.d === 0) return '<span class="hint">' + E.name + ' ist ein Edelgas (VIII. Hauptgruppe): Die äußere Schale ist schon voll – es bildet kein Ion.</span>';
+  const nob = EL[NOBLE[T2.z + T2.d]];
+  return '<span class="eqn">' + equation() + '</span><span class="hint">' + E.name + ' steht in der ' + gR + '. Hauptgruppe → ' + E.g + ' Außenelektron' + (E.g > 1 ? 'en' : '') + '. ' +
+    (T2.d < 0 ? 'Es gibt ' + plural(-T2.d, 'Elektron', 'Elektronen') + ' ab' : 'Es nimmt ' + plural(T2.d, 'Elektron', 'Elektronen') + ' auf') +
+    ' und hat dann die Elektronenverteilung von ' + nob.name + ' (' + shellTxt(T2.z + T2.d) + ').</span>';
+}
+function p2Answer(v, el){
+  if (T2.phase !== 'input' || T2.animating) return;
+  const E = EL[T2.z];
+  if (T2.step === 'act') {
+    if (v === T2.d) {
+      T2.ans.act = v; T2.fails = 0;
+      const after = () => { T2.animating = false; if (T2.d === 0) return p2Success(); T2.step = 'formula';
+        setFb(U2.fb, 'ok', '<b>Richtig ✓</b> ' + E.name + ' ' + actText(v) + '. <b>Schritt 2:</b> Wie lautet die Ionenformel?'); p2Render(); nudge(U2.fb); };
+      if (T2.d === 0) { after(); return; }
+      T2.animating = true;
+      setFb(U2.fb, 'ok', '<b>Richtig ✓</b> Schau zu: ' + E.name + ' ' + actText(v) + ' …');
+      U2.svg.hidden = false; U2.big.hidden = true; U2.legend.hidden = false; U2.ask.innerHTML = '';
+      drawModel(U2.svg, T2.z, T2.z, {});
+      animateModel(U2.svg, T2.z, T2.z, T2.z + T2.d, after);
+      return;
+    }
+    T2.fails++; T2.totalFails++; if (el) { el.classList.add('bad'); shakeEl(el); }
+    let hint;
+    const g = E.g;
+    if (v !== 0 && Math.sign(v) !== Math.sign(T2.d) && T2.d !== 0) hint = g <= 3 ? 'Mit nur ' + g + ' Außenelektron' + (g > 1 ? 'en' : '') + ' ist es leichter, sie <b>abzugeben</b>, als ' + (8 - g) + ' aufzunehmen.' : 'Mit ' + g + ' Außenelektronen fehlen nur noch ' + (8 - g) + ' bis zur 8 – leichter <b>aufnehmen</b> als ' + g + ' abgeben.';
+    else if (T2.d === 0) hint = 'Schau, in welcher Hauptgruppe ' + E.s + ' steht. Was ist bei den Edelgasen besonders?';
+    else if (v === 0) hint = E.s + ' ist kein Edelgas – seine äußere Schale ist noch nicht voll (bzw. hat zu wenige Elektronen).';
+    else if (T2.fails === 1) hint = 'Zähle die Außenelektronen – ihre Zahl ist gleich der Hauptgruppe. Ziel: 8 Elektronen auf der Außenschale' + (T2.z <= 4 ? ' (bei Li und Be: 2 wie Helium).' : '.');
+    else hint = E.s + ' steht in der ' + GROUP_ROMAN[g - 1] + '. Hauptgruppe → ' + g + ' Außenelektron' + (g > 1 ? 'en' : '') + '.';
+    if (T2.fails >= 3) hint += ' Wenn du nicht weiterkommst: „Lösung zeigen“.';
+    setFb(U2.fb, 'bad', 'Leider falsch.<span class="hint">' + hint + '</span>');
+    setTimeout(() => { if (T2.phase === 'input' && !T2.animating) p2Render(); }, 650);
+    if (T2.fails >= 3) U2.sol.hidden = false;
+    return;
+  }
+  if (T2.step === 'formula') {
+    if (v === T2.q) { T2.ans.formula = v; return p2Success(); }
+    T2.fails++; T2.totalFails++; if (el) { el.classList.add('bad'); shakeEl(el); }
+    let hint = Math.abs(v) === Math.abs(T2.q)
+      ? 'Die Zahl stimmt, aber das Vorzeichen nicht: ' + (T2.d < 0 ? 'Abgegebene Elektronen → es bleiben mehr Protonen (+) übrig → positiv.' : 'Aufgenommene Elektronen → mehr Elektronen (−) als Protonen → negativ.')
+      : 'Die Ladung entspricht der Anzahl der ' + (T2.d < 0 ? 'abgegebenen' : 'aufgenommenen') + ' Elektronen: ' + Math.abs(T2.d) + '.';
+    if (T2.fails >= 3) hint += ' Wenn du nicht weiterkommst: „Lösung zeigen“.';
+    setFb(U2.fb, 'bad', 'Leider falsch.<span class="hint">' + hint + '</span>');
+    setTimeout(() => { if (T2.phase === 'input') p2Render(); }, 650);
+    if (T2.fails >= 3) U2.sol.hidden = false;
+  }
+}
+function p2Success(){
+  T2.phase = 'done';
+  const perfect = T2.totalFails === 0 && !T2.usedSolution;
+  P2.solved++; if (perfect) { P2.perfect++; P2.streak++; } else P2.streak = 0;
+  const lvl = advance(P2, P2_LEVELS);
+  setFb(U2.fb, 'success', praiseHtml(perfect, lvl, P2.streak, p2Explain()));
+  p2Render(); save(); confetti(); U2.next.focus({ preventScroll: true });
+}
+function p2Solution(){
+  T2.usedSolution = true; P2.streak = 0; T2.phase = 'revealed'; animId++; T2.animating = false;
+  setFb(U2.fb, 'warn', '<b>Lösung:</b> ' + EL[T2.z].name + ' ' + actText(T2.d) + '.' + p2Explain());
+  p2Render(); save();
+  if (T2.d !== 0 && T2.ans.act == null) { drawModel(U2.svg, T2.z, T2.z, {}); animateModel(U2.svg, T2.z, T2.z, T2.z + T2.d); }
+  U2.next.focus({ preventScroll: true });
+}
+U2.next.addEventListener('click', p2New);
+U2.sol.addEventListener('click', p2Solution);
+U2.skip.addEventListener('click', () => { P2.streak = 0; save(); p2New(); });
+U2.level.addEventListener('change', () => { const v = U2.level.value; P2.level = v === 'mix' ? 'mix' : +v; P2.inLevel = 0; P2.queue = []; save(); p2New(); });
+
+/* =====================================================================
+   8) Konfetti (wie „Oxidationszahlen üben“)
+   ===================================================================== */
+const cv = $('#confetti'), cx = cv.getContext('2d');
+let parts = [], raf = 0;
+function confetti(){
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cols = ['#2456c8', '#17803d', '#f2b300', '#e0457b', '#7c4dff', '#ff7a1a'];
+  for (let i = 0; i < 110; i++) parts.push({ x: innerWidth / 2 + (Math.random() - .5) * innerWidth * .5, y: innerHeight * .35,
+    vx: (Math.random() - .5) * 13, vy: -Math.random() * 12 - 4, r: Math.random() * 6 + 4, a: Math.random() * 6, va: (Math.random() - .5) * .4, c: cols[i % cols.length], life: 0 });
+  if (!raf) raf = requestAnimationFrame(tick);
+}
+function tick(){
+  cx.clearRect(0, 0, innerWidth, innerHeight);
+  parts.forEach(p => { p.life++; p.vy += .35; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.a += p.va;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.globalAlpha = Math.max(0, 1 - p.life / 110); cx.fillStyle = p.c; cx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); cx.restore(); });
+  parts = parts.filter(p => p.life < 110 && p.y < innerHeight + 40);
+  if (parts.length) raf = requestAnimationFrame(tick); else { raf = 0; cx.clearRect(0, 0, innerWidth, innerHeight); }
+}
+
+/* =====================================================================
+   9) Start, Tabs, Tastatur
+   ===================================================================== */
+function setTab(t){
+  settings.tab = t;
+  document.querySelectorAll('.tabs button').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
+  $('#p1').hidden = t !== 'p1'; $('#p2').hidden = t !== 'p2';
+  save();
+}
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const tag = (e.target.tagName || '').toLowerCase(); if (tag === 'button' || tag === 'select' || tag === 'summary') return;
+  const U = settings.tab === 'p1' ? U1 : U2;
+  if (!U.next.hidden) { e.preventDefault(); U.next.click(); }
+});
+fillLevelSelect(U1.level, P1_LEVELS); fillLevelSelect(U2.level, P2_LEVELS);
+p1New(); p2New(); setTab(settings.tab);
+window.AtomIon = { EL, P1_LEVELS, P2_LEVELS, shellsOf, T1, T2 };   // für Tests in der Browser-Konsole
+})();
+</script>
+</body>
+</html>
