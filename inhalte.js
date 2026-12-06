@@ -17,6 +17,16 @@ const INHALTE = [
 
   /* ---------- Chemie ---------- */
   {
+    symbol: "Ion",
+    titel: "Atom oder Ion?",
+    fach: "Chemie",
+    klasse: 9,
+    thema: "Atombau",
+    art: "Übung",
+    beschreibung: "Schalenmodelle lesen, Ionenladung bestimmen und Ionen nach der Oktettregel bilden.",
+    link: "uebungen/atom-oder-ion.html"
+  },
+  {
     symbol: "Ie",                         // kurz, groß auf der Kachel
     titel: "Ionisierungsenergie und Schalenmodell",
     fach: "Chemie",
