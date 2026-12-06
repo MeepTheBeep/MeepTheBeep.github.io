@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Natriumchlorid aus den Elementen – Energie in Teilschritten</title>
+<style>
+:root{
+  --bg:#f4f6fa; --card:#fff; --ink:#1c2333; --muted:#5d6678; --line:#dfe3ec;
+  --in:#d6402b; --out:#14915f; --na:#7a5fd6; --cl:#2f9e57; --accent:#1c2333; --gold:#f0a21a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{font-size:21px;margin:0;font-weight:700}
+header h1 span{color:var(--muted);font-weight:500}
+.opts{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;padding:7px 12px;font-size:14px;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--accent);color:#fff}
+.lbl{font-size:13px;color:var(--muted);margin-right:4px}
+.iconbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;cursor:pointer;font-size:14px}
+main{max-width:1280px;margin:0 auto;padding:16px 16px 36px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr);gap:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stage{position:relative;width:100%;aspect-ratio:800/470;border-radius:12px;background:#fbfcfe;border:1px solid var(--line);overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.present{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:62%;pointer-events:none}
+.present .t{font-size:13px;color:var(--muted);font-weight:600;margin-right:2px}
+.chip{font-size:13px;padding:4px 9px;border-radius:999px;background:#fff;border:1.5px solid #c9cfdb;font-weight:600;white-space:nowrap}
+.chip small{font-weight:700;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;margin-left:5px;padding:1px 5px;border-radius:5px;background:#eef0f5;color:var(--muted)}
+.chip.ion{border-color:#a99be6}.chip.ion small{background:#ece8fb;color:var(--na)}
+.chip.ionc{border-color:#8fd0a8}.chip.ionc small{background:#e3f4ea;color:var(--cl)}
+.chip.el{border-color:#f0c64a}
+.badge{position:absolute;right:10px;top:10px;padding:7px 12px;border-radius:12px;font-weight:700;font-size:15px;color:#fff;display:none;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.badge.in{background:var(--in)} .badge.out{background:var(--out)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px;color:var(--muted);margin-top:9px;align-items:center}
+.legend i{display:inline-block;border-radius:50%;vertical-align:middle;margin-right:5px;border:1px solid rgba(0,0,0,.2)}
+.explain{display:grid;grid-template-columns:1fr auto;gap:16px;margin-top:12px;align-items:start}
+.explain h2{margin:0 0 6px;font-size:20px}
+.explain p{margin:0 0 8px;font-size:17px;line-height:1.5}
+.energytext{border-left:5px solid var(--line);padding:6px 12px;border-radius:6px;background:#f7f8fb}
+.energytext.in{border-color:var(--in);background:#fdf0ee}
+.energytext.out{border-color:var(--out);background:#eaf7f1}
+.hint{font-size:14px;color:var(--muted)}
+.trap{margin-top:8px;border:2px solid var(--gold);background:#fff8e6;border-radius:10px;padding:8px 12px;font-size:16px;line-height:1.45}
+.trap b{color:#a86a00}
+.question{border:2px dashed #9aa3b5;border-radius:12px;padding:10px 12px;margin-top:4px}
+.question .qt{font-weight:700;font-size:17px;margin-bottom:8px}
+.question .row{display:flex;gap:8px;flex-wrap:wrap}
+.qbtn{border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-size:16px;font-weight:600;cursor:pointer}
+.qbtn.in{color:var(--in);border-color:#f0b9b0}.qbtn.out{color:var(--out);border-color:#a6dcc3}
+.qbtn.link{color:var(--muted);font-weight:500;border-style:dashed}
+.fb{margin-top:8px;font-weight:700;font-size:16px}
+.fb.good{color:var(--out)} .fb.bad{color:var(--in)}
+.nav{display:flex;flex-direction:column;gap:8px;min-width:160px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;font-size:16px;cursor:pointer;color:var(--ink)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:7px;justify-content:center;margin-top:4px}
+.dot{width:12px;height:12px;border-radius:50%;background:#d3d8e2;border:0;cursor:pointer;padding:0}
+.dot.on{background:var(--accent)}
+h3{font-size:16px;margin:0 0 6px}
+.diag{width:100%;aspect-ratio:520/450;display:block}
+.dleg{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;font-weight:600;margin-bottom:4px}
+.dleg .in{color:var(--in)} .dleg .out{color:var(--out)}
+.acc{margin-top:10px}
+.bar{display:grid;grid-template-columns:118px 1fr 74px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bar .track{height:16px;background:#eef0f5;border-radius:8px;overflow:hidden}
+.bar .fill{height:100%;width:0;border-radius:8px;transition:width .15s linear}
+.bar .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.bilanz{margin-top:8px;padding:9px 12px;border-radius:10px;background:#f4f6fa;font-size:15.5px;line-height:1.4}
+.bilanz b{font-size:19px}
+.bilanz.exo{background:#eaf7f1;border:2px solid var(--out)}
+.unit{font-size:12.5px;color:var(--muted);margin-top:6px}
+.lupe{width:100%;aspect-ratio:520/235;display:block}
+#lupePanel{margin-top:14px}
+@media (max-width:980px){main{grid-template-columns:1fr}.explain{grid-template-columns:1fr}.nav{flex-direction:row;flex-wrap:wrap}}
+.lp-back{color:#5d6678;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;padding:4px 12px 4px 0;border-right:1px solid #dfe3ec;align-self:center}.lp-back:hover{color:#1c2333}.lp-back:focus-visible{outline:3px solid #2456c8;outline-offset:2px;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <a class="lp-back" href="../index.html">‹ Übersicht</a>
+  <h1>Natriumchlorid aus den Elementen <span>· Energie in Teilschritten</span></h1>
+  <div class="opts">
+    <span><span class="lbl">Ablauf:</span><span class="seg" id="modeSeg"><button data-v="auto" class="on">alles anzeigen</button><button data-v="pred">Schüler sagen vorher</button></span></span>
+    <span><span class="lbl">Zahlenwerte:</span><span class="seg" id="numSeg"><button data-v="1" class="on">an</button><button data-v="0">aus</button></span></span>
+    <span><span class="lbl">Lupe:</span><span class="seg" id="lupeSeg"><button data-v="1" class="on">an</button><button data-v="0">aus</button></span></span>
+    <button class="iconbtn" id="fs">⛶ Vollbild</button>
+  </div>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="stage">
+      <canvas id="cv"></canvas>
+      <div class="present" id="present"></div>
+      <div class="badge" id="badge"></div>
+    </div>
+    <div class="legend">
+      <span><i style="width:16px;height:16px;background:#c3c9d4"></i>Na-Atom</span>
+      <span><i style="width:10px;height:10px;background:#7a5fd6"></i>Na⁺-Ion</span>
+      <span><i style="width:10px;height:10px;background:#cbe25c"></i>Cl-Atom</span>
+      <span><i style="width:16px;height:16px;background:#2f9e57"></i>Cl⁻-Ion</span>
+      <span><i style="width:10px;height:10px;background:#ffd23f"></i>Elektron</span>
+      <span>Größen ungefähr maßstabsgetreu · Modell mit wenigen Teilchen</span>
+    </div>
+    <div class="explain">
+      <div>
+        <h2 id="title"></h2>
+        <p id="desc"></p>
+        <div id="energyBox"></div>
+      </div>
+      <div class="nav">
+        <button class="btn primary" id="next">Start ▶</button>
+        <button class="btn" id="prev">◀ Zurück</button>
+        <button class="btn" id="restart">↺ Von vorn</button>
+        <div class="dots" id="dots"></div>
+      </div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="panel">
+      <h3>Energiediagramm</h3>
+      <div class="dleg"><span class="in">⬆ Energie muss zugeführt werden</span><span class="out">⬇ Energie wird frei</span></div>
+      <canvas class="diag" id="diag"></canvas>
+      <div class="acc">
+        <div class="bar"><span>zugeführt</span><div class="track"><div class="fill" id="fIn" style="background:var(--in)"></div></div><span class="v" id="vIn"></span></div>
+        <div class="bar"><span>frei geworden</span><div class="track"><div class="fill" id="fOut" style="background:var(--out)"></div></div><span class="v" id="vOut"></span></div>
+        <div class="bilanz" id="bilanz"></div>
+        <div class="unit" id="unit">Werte gerundet, jeweils für die Bildung von 58,5 g Natriumchlorid (1 mol).</div>
+      </div>
+    </div>
+    <div class="panel" id="lupePanel">
+      <h3>Lupe: Atom oder Ion? (Schalenmodell)</h3>
+      <canvas class="lupe" id="lupe"></canvas>
+    </div>
+  </aside>
+</main>
+
+<script>
+(() => {
+"use strict";
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const mixc=(a,b,t)=>`rgb(${Math.round(lerp(a[0],b[0],t))},${Math.round(lerp(a[1],b[1],t))},${Math.round(lerp(a[2],b[2],t))})`;
+const darker=(c,f)=>c.map(v=>Math.round(v*f));
+const C={in:"#d6402b",out:"#14915f",ink:"#1c2333",muted:"#5d6678",gold:"#f0a21a"};
+const NA_A=hex("#c3c9d4"), NA_I=hex("#7a5fd6"), CL_A=hex("#cbe25c"), CL_I=hex("#2f9e57");
+
+function setup(cv,W,H){
+  const dpr=Math.max(1,window.devicePixelRatio||1), r=cv.getBoundingClientRect();
+  const w=Math.max(1,Math.round(r.width*dpr)), h=Math.max(1,Math.round(r.height*dpr));
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+  const ctx=cv.getContext("2d"); ctx.setTransform(w/W,0,0,h/H,0,0); return ctx;
+}
+function arrow(ctx,x1,y1,x2,y2,col,lw,head){
+  const a=Math.atan2(y2-y1,x2-x1); head=head||12;
+  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=lw;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2-Math.cos(a)*head*.7,y2-Math.sin(a)*head*.7);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-Math.cos(a-.42)*head,y2-Math.sin(a-.42)*head);
+  ctx.lineTo(x2-Math.cos(a+.42)*head,y2-Math.sin(a+.42)*head);ctx.closePath();ctx.fill();
+}
+
+/* ---------------- Daten ---------------- */
+// Energiewerte in kJ pro mol NaCl (gerundet)
+const E=[0,107,122,496,-349,-787];
+const LEVEL=[0]; for(let i=1;i<E.length;i++) LEVEL.push(LEVEL[i-1]+E[i]); // 0,107,229,725,376,-411
+const TOTAL=LEVEL[5];
+const LEVEL_LABEL=["Na(s) + ½ Cl₂(g)","Na(g) + ½ Cl₂(g)","Na(g) + Cl(g)","Na⁺(g) + e⁻ + Cl(g)","Na⁺(g) + Cl⁻(g)","NaCl(s)"];
+
+const STEPS=[
+ {t:"Ausgangsstoffe: Natrium und Chlor",
+  d:"Natrium ist ein Metall: Im festen Natrium liegen die Natriumatome dicht gepackt nebeneinander. Chlor ist ein Gas aus Chlormolekülen (Cl₂) – je zwei Chloratome sind miteinander verbunden. Alle Teilchen sind ungeladen: Es liegen Atome vor (beim Chlor zu Molekülen verbunden).",
+  e:()=>"Das ist der Startpunkt im Energiediagramm. Das Modell zerlegt die Reaktion gedanklich in Teilschritte – in Wirklichkeit läuft alles gleichzeitig und blitzschnell ab.",
+  present:[["Na-Atome (im Metall)","Atom",""],["Cl₂-Moleküle","Molekül",""]]},
+ {t:"Schritt 1: Natriumatome vereinzeln",
+  d:"Die Natriumatome werden aus dem Metall herausgelöst und voneinander getrennt. Es entstehen einzelne, frei bewegliche Natriumatome.",
+  e:n=>"Im Metall halten die Natriumatome zusammen. Um sie voneinander zu trennen, muss Energie zugeführt werden"+(n?": 107 kJ.":"."),
+  present:[["Na-Atome (einzeln)","Atom",""],["Cl₂-Moleküle","Molekül",""]], q:"in"},
+ {t:"Schritt 2: Chlormoleküle spalten",
+  d:"Die Bindung in den Chlormolekülen wird getrennt. Aus jedem Cl₂-Molekül entstehen zwei einzelne Chloratome.",
+  e:n=>"Die beiden Chloratome eines Moleküls sind fest miteinander verbunden. Um diese Bindung zu trennen, muss Energie zugeführt werden"+(n?": 122 kJ.":"."),
+  present:[["Na-Atome","Atom",""],["Cl-Atome","Atom",""]], q:"in"},
+ {t:"Schritt 3: Natriumatome geben ein Elektron ab",
+  d:"Jedes Natriumatom gibt sein einziges Außenelektron ab. Aus dem ungeladenen Natriumatom wird ein positiv geladenes Natrium-Ion (Na⁺). Das Ion ist viel kleiner als das Atom, weil die äußerste Schale jetzt leer ist.",
+  e:n=>"Das Außenelektron wird vom positiv geladenen Atomkern angezogen. Um es abzutrennen, muss Energie zugeführt werden"+(n?" – und zwar viel: 496 kJ. Das ist der aufwendigste Schritt.":" – und zwar viel. Das ist der aufwendigste Schritt."),
+  present:[["Na⁺-Ionen","Ion","ion"],["Elektronen","",""],["Cl-Atome","Atom",""]], q:"in"},
+ {t:"Schritt 4: Chloratome nehmen ein Elektron auf",
+  d:"Die Elektronen werden von den Chloratomen aufgenommen. Aus jedem ungeladenen Chloratom wird ein negativ geladenes Chlorid-Ion (Cl⁻). Das Ion ist größer als das Atom.",
+  e:n=>"Das Elektron wird vom Atomkern des Chloratoms angezogen. Bei der Aufnahme wird deshalb Energie frei"+(n?": 349 kJ.":"."),
+  trap:n=>"<b>Achtung, Denkfalle!</b> Bei der Aufnahme des Elektrons wird <i>weniger</i> Energie frei, als in Schritt 3 für die Abgabe nötig war. Der Elektronenübergang allein kostet also insgesamt Energie"+(n?" (496 kJ − 349 kJ = 147 kJ)":"")+". Dass die Ionen eine „volle Außenschale“ haben, macht die Reaktion noch nicht exotherm!",
+  present:[["Na⁺-Ionen","Ion","ion"],["Cl⁻-Ionen","Ion","ionc"]], q:"out"},
+ {t:"Schritt 5: Das Ionengitter entsteht",
+  d:"Positiv und negativ geladene Ionen ziehen sich gegenseitig stark an. Sie ordnen sich regelmäßig an: Jedes Na⁺-Ion ist von Cl⁻-Ionen umgeben und jedes Cl⁻-Ion von Na⁺-Ionen. Es entsteht das Ionengitter von Natriumchlorid. Im Gitter gibt es keine Moleküle – die Formel NaCl gibt nur das Anzahlverhältnis 1 : 1 an.",
+  e:n=>"Weil sich die entgegengesetzt geladenen Ionen so stark anziehen, wird bei der Gitterbildung sehr viel Energie frei"+(n?": 787 kJ. Das ist mehr, als in den Schritten 1 bis 3 zusammen zugeführt werden musste (725 kJ).":" – mehr, als in den Schritten 1 bis 3 zusammen zugeführt werden musste."),
+  present:[["Na⁺-Ionen","Ion","ion"],["Cl⁻-Ionen","Ion","ionc"],["im Ionengitter","",""]], q:"out"},
+ {t:"Bilanz: 2 Na + Cl₂ → 2 NaCl",
+  d:"Vergleiche: Wie viel Energie musste insgesamt zugeführt werden, und wie viel ist insgesamt frei geworden?",
+  e:n=>(n?"Zugeführt: 107 + 122 + 496 = 725 kJ. Frei geworden: 349 + 787 = 1136 kJ. Insgesamt werden also 411 kJ frei":"Insgesamt wird mehr Energie frei, als zugeführt werden muss")+
+       " – die Reaktion ist <b>exotherm</b>. Im Experiment verbrennt Natrium in Chlor mit heller, gelber Flamme. Nach einem kurzen Anstoß liefert die frei werdende Energie den „Nachschub“ für die ersten Schritte – die Reaktion läuft von selbst weiter.",
+  trap:()=>"<b>Merke:</b> Die meiste Energie wird bei der Bildung des Ionengitters frei – nicht beim Elektronenübergang.",
+  present:[["Na⁺-Ionen","Ion","ion"],["Cl⁻-Ionen","Ion","ionc"],["im Ionengitter","",""]], q:"out"}
+];
+
+/* ---------------- Zustand ---------------- */
+let step=0, prevStep=0, animT=99, fxT=99, revealed=true, mode="auto", nums=true, showLupe=true, answered=null;
+const DUR=2.6;
+const W=800,H=470;
+
+/* Geometrie */
+const R_NA=32,R_NAI=17,R_CL=17,R_CLI=31;
+const naMetal=[...Array(8)].map((_,i)=>[105+(i%4)*64, 330+Math.floor(i/4)*64]);
+const naGas=[[95,170],[215,150],[330,205],[120,285],[245,255],[340,335],[95,400],[220,395]];
+const molC=[[525,140],[685,120],[555,315],[705,330]], molA=[0.45,-0.6,1.15,-0.2];
+const clGas=[[470,140],[585,185],[660,110],[745,195],[495,290],[620,320],[700,415],[745,325]];
+const latt=[]; for(let r=0;r<4;r++)for(let c=0;c<4;c++) latt.push({x:400+(c-1.5)*50,y:262+(r-1.5)*50,na:(r+c)%2===0});
+const latNa=latt.filter(l=>l.na), latCl=latt.filter(l=>!l.na);
+
+function jit(seed,T,a){return [a*Math.sin(T*0.9+seed*1.7)+a*0.5*Math.sin(T*1.7+seed*3.1), a*Math.cos(T*0.8+seed*2.3)+a*0.5*Math.sin(T*1.3+seed*0.7)];}
+
+function naState(i,s,T){
+  if(s===0){const j=jit(i,T*2,0.7);return {x:naMetal[i][0]+j[0],y:naMetal[i][1]+j[1],ion:0};}
+  if(s<=4){const j=jit(i,T,7);return {x:naGas[i][0]+j[0],y:naGas[i][1]+j[1],ion:s>=3?1:0};}
+  const j=jit(i,T*2.5,1.1);return {x:latNa[i].x+j[0],y:latNa[i].y+j[1],ion:1};
+}
+function clState(k,s,T){
+  const m=k>>1, side=k%2?1:-1;
+  if(s<=1){const j=jit(m+20,T,7), a=molA[m]+0.25*Math.sin(T*0.6+m);
+    return {x:molC[m][0]+j[0]+side*14*Math.cos(a), y:molC[m][1]+j[1]+side*14*Math.sin(a), ion:0};}
+  if(s<=4){const j=jit(k+40,T,7);return {x:clGas[k][0]+j[0],y:clGas[k][1]+j[1],ion:s>=4?1:0};}
+  const j=jit(k+40,T*2.5,1.1);return {x:latCl[k].x+j[0],y:latCl[k].y+j[1],ion:1};
+}
+function elState(i,s,T){
+  if(s<3){const n=naState(i,s,T);return {x:n.x,y:n.y,a:0};}
+  if(s===3){const n=naState(i,3,T), j=jit(i+80,T*1.6,4);return {x:n.x+18+j[0],y:n.y-40+j[1],a:1};}
+  const c=clState(i,Math.min(s,4),T);return {x:c.x,y:c.y,a:0};
+}
+// Zeitfenster für die einzelnen Teilchen (nur beim Vorwärtsschritt)
+function win(kind,i){
+  if(step!==prevStep+1) return [0,1];
+  const s=step;
+  if(s===1&&kind==="na") return [i*0.04,0.6+i*0.04];
+  if(s===2&&kind==="cl"){const m=i>>1;return [m*0.07,0.6+m*0.07];}
+  if(s===3&&kind==="el") return [i*0.04,0.5+i*0.04];
+  if(s===3&&kind==="na") return [0.06+i*0.04,0.42+i*0.04];
+  if(s===4&&kind==="el") return [i*0.04,0.5+i*0.04];
+  if(s===4&&kind==="cl") return [0.44+i*0.04,0.58+i*0.04];
+  if(s===5) return [i*0.03+(kind==="cl"?0.015:0),0.72+i*0.03];
+  return [0,1];
+}
+function lp(kind,i){const p=clamp(animT/DUR,0,1), w=win(kind,i);return ease(clamp((p-w[0])/(w[1]-w[0]),0,1));}
+
+/* ---------------- Zeichnen: Teilchenmodell ---------------- */
+const cv=document.getElementById("cv");
+let lupeNa=0, lupeCl=0;
+function drawBall(ctx,x,y,r,col,label,txtCol,fs){
+  const g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);
+  g.addColorStop(0,mixc(col,[255,255,255],.55)); g.addColorStop(1,mixc(col,col,0));
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+  ctx.lineWidth=1.5;ctx.strokeStyle=mixc(darker(col,.7),darker(col,.7),0);ctx.stroke();
+  ctx.fillStyle=txtCol;ctx.font=`700 ${fs}px system-ui,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(label,x,y+1);
+}
+function frameStage(T){
+  const ctx=setup(cv,W,H); ctx.clearRect(0,0,W,H);
+  const p=clamp(animT/DUR,0,1), pe=ease(p);
+  const fade=(cond)=>lerp(cond(prevStep)?1:0,cond(step)?1:0,pe);
+  // Hintergrund-Beschriftungen
+  const aMetal=fade(s=>s===0), aGas=fade(s=>s<=1), aLat=fade(s=>s>=5);
+  if(aMetal>0.01){ctx.globalAlpha=aMetal;
+    ctx.fillStyle="#eceff5";ctx.strokeStyle="#c9cfdb";ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.roundRect(62,290,258,128,16);ctx.fill();ctx.stroke();
+    ctx.fillStyle=C.muted;ctx.font="600 15px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText("Natrium (fest, Metall)",191,442);ctx.globalAlpha=1;}
+  if(aGas>0.01){ctx.globalAlpha=aGas;ctx.fillStyle=C.muted;ctx.font="600 15px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText("Chlor (Gas)",630,442);ctx.globalAlpha=1;}
+  if(aLat>0.01){ctx.globalAlpha=aLat;ctx.strokeStyle="#aab2c3";ctx.setLineDash([6,5]);ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.roundRect(400-118,262-118,236,236,12);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=C.muted;ctx.font="600 15px system-ui,sans-serif";ctx.textAlign="center";
+    ctx.fillText("Natriumchlorid (fest): Ausschnitt aus dem Ionengitter",400,410);
+    ctx.font="13px system-ui,sans-serif";ctx.fillText("(in Wirklichkeit dreidimensional)",400,430);ctx.globalAlpha=1;}
+
+  const parts=[];
+  for(let k=0;k<8;k++){
+    const t=lp("cl",k), a=clState(k,prevStep,T), b=clState(k,step,T), ion=lerp(a.ion,b.ion,t);
+    parts.push({x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),r:lerp(R_CL,R_CLI,ion),col:mixc(CL_A,CL_I,ion),
+      lab:ion>.5?"Cl⁻":"Cl",tc:ion>.5?"#fff":"#2e3a10",fs:ion>.5?17:13,kind:"cl",i:k,ion});
+    if(k===0) lupeCl=ion;
+  }
+  for(let i=0;i<8;i++){
+    const t=lp("na",i), a=naState(i,prevStep,T), b=naState(i,step,T), ion=lerp(a.ion,b.ion,t);
+    parts.push({x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),r:lerp(R_NA,R_NAI,ion),col:mixc(NA_A,NA_I,ion),
+      lab:ion>.5?"Na⁺":"Na",tc:ion>.5?"#fff":"#2b3142",fs:ion>.5?12.5:18,kind:"na",i,ion});
+    if(i===0) lupeNa=ion;
+  }
+  parts.sort((u,v)=>v.r-u.r);
+  for(const q of parts){ drawBall(ctx,q.x,q.y,q.r,q.col.match(/\d+/g).map(Number),q.lab,q.tc,q.fs); q.cx=q.x;q.cy=q.y; }
+  // Elektronen
+  for(let i=0;i<8;i++){
+    const t=lp("el",i), a=elState(i,prevStep,T), b=elState(i,step,T);
+    let x=lerp(a.x,b.x,t), y=lerp(a.y,b.y,t), al=lerp(a.a,b.a,t);
+    if(prevStep===3&&step===4){ y-=70*Math.sin(Math.PI*t); al=t<0.85?1:1-(t-0.85)/0.15; }
+    if(prevStep===2&&step===3){ al=Math.min(1,t*4); }
+    if(al<=0.01) continue;
+    ctx.globalAlpha=al;
+    ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fillStyle="#ffd23f";ctx.fill();ctx.lineWidth=1.3;ctx.strokeStyle="#b98a00";ctx.stroke();
+    ctx.fillStyle="#5a4200";ctx.font="700 9.5px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("e⁻",x,y+.5);
+    ctx.globalAlpha=1;
+  }
+  // Energie-Effekte
+  if(revealed && step>=1 && step<=5){
+    const aff=parts.filter(q=> step===5 || (step===1||step===3? q.kind==="na" : q.kind==="cl"));
+    if(STEPS[step].q==="in"){
+      const al=clamp(fxT/0.3,0,1)*clamp((2.0-fxT)/0.5,0,1);
+      if(al>0){ctx.globalAlpha=al;
+        for(const q of aff){const off=10*Math.sin(fxT*6);
+          arrow(ctx,q.cx-q.r-26+off*.3,q.cy-q.r-30+off*.3,q.cx-q.r*.72,q.cy-q.r*.72,C.in,3.5,11);}
+        ctx.globalAlpha=1;}
+    } else {
+      const t0= step===4?1.3:1.5;
+      for(let k=0;k<2;k++){
+        const ph=(fxT-t0-k*0.45)/1.1;
+        if(ph<0||ph>1) continue;
+        ctx.globalAlpha=(1-ph)*0.85; ctx.strokeStyle=C.gold; ctx.lineWidth=3;
+        if(step===5){ctx.beginPath();ctx.arc(400,262,130+ph*140,0,Math.PI*2);ctx.stroke();}
+        else for(const q of aff){ctx.beginPath();ctx.arc(q.cx,q.cy,q.r+4+ph*26,0,Math.PI*2);ctx.stroke();}
+        ctx.globalAlpha=1;
+      }
+    }
+  }
+}
+
+/* ---------------- Energiediagramm ---------------- */
+const dg=document.getElementById("diag"), DW=520, DH=450;
+const yE=e=>30+(760-e)*(395/1200);
+const AX=[null,72,128,184,240,296], NETX=348;
+function frameDiag(){
+  const ctx=setup(dg,DW,DH); ctx.clearRect(0,0,DW,DH);
+  // Achse
+  arrow(ctx,22,DH-10,22,14,"#8a93a6",2,10);
+  ctx.save();ctx.translate(12,DH/2);ctx.rotate(-Math.PI/2);ctx.fillStyle=C.muted;ctx.font="600 13px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText("Energie",0,0);ctx.restore();
+  const shownSteps=[]; for(let s=1;s<=Math.min(step,5);s++) if(s<step||revealed) shownSteps.push(s);
+  const maxLevel = shownSteps.length? shownSteps[shownSteps.length-1] : 0;
+  const g = ease(clamp(fxT/0.9,0,1));
+  // Niveaus
+  for(let j=0;j<=maxLevel;j++){
+    const y=yE(LEVEL[j]);
+    const x0 = j===0?34:AX[j]-18, x1 = j===maxLevel ? (j===5?NETX+18:(j===0?AX[1]+18:AX[j]+30)) : AX[j+1]+18;
+    const cur = j===maxLevel;
+    const al = (j===maxLevel && j===step && revealed && j>0) ? g : 1;
+    ctx.globalAlpha=al;
+    ctx.strokeStyle=cur?C.ink:"#4a5266";ctx.lineWidth=cur?4:3;ctx.lineCap="butt";
+    ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke();
+    ctx.setLineDash([3,4]);ctx.lineWidth=1;ctx.strokeStyle="#aab2c3";ctx.beginPath();ctx.moveTo(x1+4,y);ctx.lineTo(DW-6,y);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=cur?C.ink:C.muted;ctx.font=(cur?"700 ":"500 ")+"13px system-ui,sans-serif";ctx.textAlign="right";ctx.textBaseline="bottom";
+    ctx.fillText(LEVEL_LABEL[j],DW-6,y-3);
+    ctx.globalAlpha=1;
+  }
+  // Pfeile
+  for(const s of shownSteps){
+    const gg = (s===step)? g : 1;
+    const y0=yE(LEVEL[s-1]), y1=yE(LEVEL[s]), ye=lerp(y0,y1,gg), col=E[s]>0?C.in:C.out;
+    if(Math.abs(ye-y0)>4) arrow(ctx,AX[s],y0,AX[s],ye,col,4,13);
+    if(nums && gg>0.6){
+      const txt=(E[s]>0?"+":"−")+Math.abs(E[s]);
+      const ym = s===5 ? lerp(y0,y1,0.7) : (y0+y1)/2;
+      ctx.font="700 14px system-ui,sans-serif";const tw=ctx.measureText(txt).width;
+      ctx.globalAlpha=clamp((gg-0.6)/0.3,0,1);
+      ctx.fillStyle="rgba(255,255,255,.92)";ctx.beginPath();ctx.roundRect(AX[s]+7,ym-11,tw+10,22,6);ctx.fill();
+      ctx.fillStyle=col;ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText(txt,AX[s]+12,ym);
+      ctx.globalAlpha=1;
+    }
+  }
+  // Gesamtbilanz
+  if(step===6 && revealed){
+    const y0=yE(0), y1=yE(TOTAL), ye=lerp(y0,y1,g);
+    ctx.setLineDash([7,5]); arrow(ctx,NETX,y0,NETX,ye,C.ink,3.5,13); ctx.setLineDash([]);
+    if(g>0.7){
+      ctx.globalAlpha=clamp((g-0.7)/0.3,0,1);
+      const ym=(y0+y1)/2, txt=nums?"−411 kJ":"Bilanz";
+      ctx.font="800 15px system-ui,sans-serif";const tw=ctx.measureText(txt).width;
+      ctx.fillStyle="#fff";ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(NETX+8,ym-14,tw+14,28,7);ctx.fill();ctx.stroke();
+      ctx.fillStyle=C.ink;ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText(txt,NETX+15,ym);
+      ctx.font="600 12.5px system-ui,sans-serif";ctx.fillStyle=C.out;ctx.fillText("insgesamt",NETX+10,ym+26);ctx.fillText("frei → exotherm",NETX+10,ym+41);
+      ctx.globalAlpha=1;
+    }
+  }
+  updateAccount(shownSteps,g);
+}
+let accCache="";
+function updateAccount(shown,g){
+  let zin=0,zout=0;
+  for(const s of shown){const f=(s===step)?g:1; if(E[s]>0) zin+=E[s]*f; else zout+=-E[s]*f;}
+  const fin=step===6&&revealed;
+  const key=[Math.round(zin),Math.round(zout),nums,fin,step].join("|");
+  if(key===accCache) return; accCache=key;
+  document.getElementById("fIn").style.width=(zin/1136*100)+"%";
+  document.getElementById("fOut").style.width=(zout/1136*100)+"%";
+  document.getElementById("vIn").textContent=nums?Math.round(zin)+" kJ":"";
+  document.getElementById("vOut").textContent=nums?Math.round(zout)+" kJ":"";
+  const b=document.getElementById("bilanz"), bal=Math.round(zin-zout);
+  b.classList.toggle("exo",fin);
+  if(fin){
+    b.innerHTML = nums ? "Gesamtbilanz: <b>411 kJ werden frei</b><br>Es wird mehr Energie frei, als zugeführt werden muss → <b style='font-size:inherit'>exotherme Reaktion</b>"
+                       : "Gesamtbilanz: <b>Es wird insgesamt Energie frei</b><br>→ exotherme Reaktion";
+  } else if(zin===0&&zout===0){
+    b.innerHTML="Bilanz: <b>"+(nums?"0 kJ":"–")+"</b><br>Noch ist nichts passiert.";
+  } else if(bal>0){
+    b.innerHTML="Bilanz bisher: <b>"+(nums?"+"+bal+" kJ":"")+"</b>"+(nums?"<br>":"")+"Es wurde mehr Energie zugeführt, als frei geworden ist.";
+  } else {
+    b.innerHTML="Bilanz bisher: <b>"+(nums?"−"+Math.abs(bal)+" kJ":"")+"</b>"+(nums?"<br>":"")+"Es ist mehr Energie frei geworden, als zugeführt wurde.";
+  }
+  document.getElementById("unit").style.display=nums?"block":"none";
+}
+
+/* ---------------- Lupe: Schalenmodell ---------------- */
+const lu=document.getElementById("lupe"), LW=520, LH=235;
+function shellAtom(ctx,cx,cy,Z,shells,prog,isNa,T){
+  const R=[20,38,56];
+  // Kern
+  ctx.beginPath();ctx.arc(cx,cy,13,0,Math.PI*2);ctx.fillStyle="#2b3142";ctx.fill();
+  ctx.fillStyle="#fff";ctx.font="700 11px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(Z+"+",cx,cy+.5);
+  const rot=T*0.15;
+  for(let s=0;s<3;s++){
+    let alShell=1;
+    if(isNa&&s===2) alShell=1-prog;
+    ctx.globalAlpha=Math.max(alShell,0);
+    ctx.setLineDash(s===2&&isNa&&prog>0.5?[3,4]:[]);
+    ctx.strokeStyle="#aab2c3";ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(cx,cy,R[s],0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+    ctx.globalAlpha=1;
+    const n=shells[s], slots=s===0?2:8;
+    for(let k=0;k<n;k++){
+      let ang=(k/slots)*Math.PI*2+rot*(s+1)*0.5, r=R[s], al=1, col="#ffd23f";
+      if(isNa&&s===2){ ang=0; r=R[2]+70*prog; al=1-prog; }
+      if(!isNa&&s===2&&k===7){ ang=(7/8)*Math.PI*2+rot*1.5; r=R[2]+70*(1-prog); al=prog; col="#ffb000"; }
+      if(al<=0.01) continue;
+      ctx.globalAlpha=al;
+      const x=cx+Math.cos(ang)*r, y=cy+Math.sin(ang)*r;
+      ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=1;ctx.strokeStyle="#b98a00";ctx.stroke();
+      ctx.globalAlpha=1;
+    }
+  }
+}
+function frameLupe(T){
+  if(!showLupe) return;
+  const ctx=setup(lu,LW,LH); ctx.clearRect(0,0,LW,LH);
+  ctx.strokeStyle="#e3e6ee";ctx.beginPath();ctx.moveTo(LW/2,8);ctx.lineTo(LW/2,LH-8);ctx.stroke();
+  const a=lupeNa, b=lupeCl;
+  shellAtom(ctx,130,86,11,[2,8,1],a,true,T);
+  shellAtom(ctx,390,86,17,[2,8,8],b,false,T);
+  const tag=(x,txt,col)=>{ctx.font="800 11px system-ui,sans-serif";const w=ctx.measureText(txt).width+14;
+    ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x-w/2,4,w,19,6);ctx.fill();ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(txt,x,14);};
+  tag(52, a>.5?"ION":"ATOM", a>.5?"#7a5fd6":"#8a93a6");
+  tag(312, b>.5?"ION":"ATOM", b>.5?"#2f9e57":"#8a93a6");
+  const lines=(x,arr)=>{arr.forEach((l,i)=>{ctx.fillStyle=i===0?C.ink:C.muted;ctx.font=(i===0?"700 15px":"500 13.5px")+" system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="alphabetic";ctx.fillText(l,x,168+i*21);});};
+  const where = step===0?"(im Metall)":"";
+  lines(130, a<=.5 ? ["Natrium-Atom (Na) "+where,"11 Protonen, 11 Elektronen","→ ungeladen"]
+                  : ["Natrium-Ion (Na⁺)","11 Protonen, 10 Elektronen","→ Ladung 1+ · Außenschale wie Neon"]);
+  lines(390, b<=.5 ? ["Chlor-Atom (Cl)"+(step<=1?" (im Cl₂)":""),"17 Protonen, 17 Elektronen","→ ungeladen"]
+                  : ["Chlorid-Ion (Cl⁻)","17 Protonen, 18 Elektronen","→ Ladung 1− · Außenschale wie Argon"]);
+}
+
+/* ---------------- Text & Steuerung ---------------- */
+const dotsEl=document.getElementById("dots");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="dot";b.title=s.t;b.onclick=()=>go(i);dotsEl.appendChild(b);});
+function go(i){
+  i=clamp(i,0,STEPS.length-1); if(i===step && animT<DUR) return;
+  prevStep=step; step=i; animT=0; fxT=0; answered=null;
+  revealed = mode==="auto" || step===0;
+  render();
+}
+function render(){
+  const s=STEPS[step];
+  document.getElementById("title").textContent=s.t;
+  document.getElementById("desc").innerHTML=s.d;
+  const box=document.getElementById("energyBox");
+  let html="";
+  if(!revealed){
+    const q = step===6 ? "Wird bei der Gesamtreaktion insgesamt Energie frei, oder muss insgesamt Energie zugeführt werden?"
+                       : "Was meinst du: Muss für diesen Schritt Energie zugeführt werden, oder wird Energie frei?";
+    html=`<div class="question"><div class="qt">${q}</div><div class="row">
+      <button class="qbtn in" data-a="in">⬆ Energie muss zugeführt werden</button>
+      <button class="qbtn out" data-a="out">⬇ Energie wird frei</button>
+      <button class="qbtn link" data-a="show">Auflösen</button></div></div>`;
+  } else {
+    const cls = step===0?"":(s.q==="in"?"in":"out");
+    if(answered) html+=`<div class="fb ${answered.ok?"good":"bad"}">${answered.ok?"✔ Richtig!":"✘ Leider nicht – hier die Erklärung:"}</div>`;
+    html+=`<p class="energytext ${cls}">${s.e(nums)}</p>`;
+    if(s.trap) html+=`<div class="trap">${s.trap(nums)}</div>`;
+  }
+  box.innerHTML=html;
+  box.querySelectorAll(".qbtn").forEach(b=>b.onclick=()=>{
+    const a=b.dataset.a;
+    answered = a==="show" ? null : {ok:a===s.q};
+    revealed=true; fxT=0; render();
+  });
+  // Teilchen-Chips
+  document.getElementById("present").innerHTML='<span class="t">Es liegen vor:</span>'+
+    s.present.map(([n,tag,cls])=>`<span class="chip ${cls} ${n==="Elektronen"?"el":""}">${n}${tag?`<small>${tag}</small>`:""}</span>`).join("");
+  // Badge
+  const bd=document.getElementById("badge");
+  if(revealed && step>=1 && step<=5){
+    const v=E[step]; bd.className="badge "+(v>0?"in":"out"); bd.style.display="block";
+    bd.textContent = v>0 ? ("⬆ Energie zugeführt"+(nums?": +"+v+" kJ":"")) : ("⬇ Energie frei"+(nums?": −"+(-v)+" kJ":""));
+  } else if(revealed && step===6){
+    bd.className="badge out"; bd.style.display="block"; bd.textContent="Insgesamt: Energie frei"+(nums?" (−411 kJ)":"");
+  } else bd.style.display="none";
+  document.getElementById("prev").disabled=step===0;
+  const nx=document.getElementById("next"); nx.disabled=step===STEPS.length-1;
+  nx.textContent= step===0?"Start ▶":(step===STEPS.length-1?"Ende ✓":"Weiter ▶");
+  [...dotsEl.children].forEach((d,i)=>d.classList.toggle("on",i===step));
+  accCache="";
+}
+document.getElementById("next").onclick=()=>go(step+1);
+document.getElementById("prev").onclick=()=>go(step-1);
+document.getElementById("restart").onclick=()=>go(0);
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight") document.getElementById("next").click();
+  if(e.key==="ArrowLeft") go(step-1);
+});
+function seg(id,fn){document.querySelectorAll("#"+id+" button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#"+id+" button").forEach(x=>x.classList.toggle("on",x===b)); fn(b.dataset.v);});}
+seg("modeSeg",v=>{mode=v; if(mode==="pred"&&step>0){revealed=false;answered=null;} else revealed=true; fxT=0; render();});
+seg("numSeg",v=>{nums=v==="1"; render();});
+seg("lupeSeg",v=>{showLupe=v==="1"; document.getElementById("lupePanel").style.display=showLupe?"block":"none";});
+document.getElementById("fs").onclick=()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); };
+
+render();
+let last=performance.now(), T=0;
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000); last=now; T+=dt; animT+=dt; fxT+=dt;
+  frameStage(T); frameDiag(); frameLupe(T);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

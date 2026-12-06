@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der Herzschlag – die vier Phasen der Herztätigkeit</title>
+<style>
+:root{
+  --blue:#4f7fd9; --red:#d9443f;
+  --bg:#f4f1ec; --card:#fff; --ink:#24211f; --muted:#6d6762; --line:#e3ddd5;
+  --sys:#b8322a; --sys-bg:#fbe7e4; --dia:#23795a; --dia-bg:#e2f3ec;
+  --open:#2e7d32; --closed:#c62828; --trans:#c76f00;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;overflow:hidden}
+header{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding:10px 18px 6px}
+h1{margin:0;font-size:clamp(18px,2vw,28px);letter-spacing:-.01em}
+header .hint{color:var(--muted);font-size:clamp(12px,.95vw,15px)}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:14px;padding:0 18px;min-height:0}
+.card{background:var(--card);border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.07),0 0 0 1px var(--line)}
+#stage{position:relative;min-height:0;overflow:hidden}
+#stage svg{position:absolute;inset:0;width:100%;height:100%}
+#cyclePill{position:absolute;left:14px;bottom:12px;padding:7px 14px;border-radius:10px;line-height:1.15;z-index:2}
+#cyclePill b{display:block;font-size:clamp(18px,1.7vw,26px);letter-spacing:.06em}
+#cyclePill span{font-size:clamp(11px,.9vw,14px)}
+#cyclePill.sys{background:var(--sys-bg);color:var(--sys)}
+#cyclePill.dia{background:var(--dia-bg);color:var(--dia)}
+#soundPop{position:absolute;right:14px;bottom:14px;max-width:46%;padding:8px 14px;border-radius:10px;background:#2b2622;color:#fff;font-weight:700;
+  font-size:clamp(13px,1.1vw,17px);opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s;pointer-events:none;z-index:2}
+#soundPop.show{opacity:1;transform:none}
+#startOverlay{position:absolute;inset:0;background:rgba(255,255,255,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:5;text-align:center;padding:20px}
+#startOverlay p{margin:0;max-width:460px;color:var(--muted);font-size:clamp(14px,1.1vw,17px)}
+#startOverlay .btn{font-size:clamp(17px,1.5vw,22px);padding:12px 26px}
+aside{padding:14px 18px;overflow:auto;display:flex;flex-direction:column;gap:12px;min-height:0}
+.phaseNo{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.phaseTitle{font-size:clamp(22px,2.1vw,32px);font-weight:800;margin:2px 0 6px;letter-spacing:-.01em}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:700;font-size:14px}
+.tag.sys{background:var(--sys-bg);color:var(--sys)}
+.tag.dia{background:var(--dia-bg);color:var(--dia)}
+ul.facts{margin:0;padding-left:20px;font-size:clamp(14px,1.05vw,17px);line-height:1.42}
+ul.facts li+li{margin-top:5px}
+.status{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:clamp(13px,.98vw,16px);padding:10px 12px;background:#faf8f5;border-radius:10px;border:1px solid var(--line)}
+.status .k{color:var(--muted);font-weight:700}
+.st{font-weight:700}
+.st::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0;background:currentColor}
+.st.open{color:var(--open)} .st.closed{color:var(--closed)} .st.trans{color:var(--trans)}
+.box{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#faf8f5}
+.boxTitle{font-weight:800;margin-bottom:8px;font-size:15px}
+.pbars{display:flex;align-items:flex-end;justify-content:space-between;gap:4px}
+.pcol{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.pbar{width:38px;height:80px;border-radius:6px;background:#ece6de;position:relative;overflow:hidden}
+.pfill{position:absolute;left:0;right:0;bottom:0;background:var(--red);height:5%}
+.plab{font-size:12px;color:var(--muted);text-align:center;font-weight:600}
+.pvalve{font-size:12px;text-align:center;padding-bottom:30px;min-width:70px}
+.small{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.35}
+.merke{font-size:clamp(13px,.98vw,16px);padding:10px 12px;border-left:4px solid #8d8379;background:#f3eee8;border-radius:0 10px 10px 0;line-height:1.4}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:16px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.25)}
+.sw.valve{background:#fff4d8;border:2px solid #6b4a1f;height:6px;border-radius:4px}
+#puzzle{padding:12px;border:2px dashed #b9aea2;border-radius:10px;font-size:clamp(14px,1.05vw,17px);line-height:1.4}
+#puzzle .btn{margin-top:10px}
+footer{padding:10px 18px 12px;display:grid;gap:8px}
+#cycle{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.glabel{font-weight:800;font-size:14px;margin-bottom:4px}
+.glabel small{font-weight:600;opacity:.8}
+.grp.sys .glabel{color:var(--sys)} .grp.dia .glabel{color:var(--dia)}
+.segs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg{position:relative;border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;font:inherit;font-weight:700;
+  cursor:pointer;overflow:hidden;text-align:left;font-size:clamp(13px,1vw,16px);color:var(--ink)}
+.seg .fill{position:absolute;left:0;top:0;bottom:0;width:0;opacity:.2}
+.grp.sys .seg .fill{background:var(--sys)} .grp.dia .seg .fill{background:var(--dia)}
+.grp.sys .seg.active{border-color:var(--sys)} .grp.dia .seg.active{border-color:var(--dia)}
+.seg .lbl{position:relative}
+.seg .num{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:#efe9e1;margin-right:6px;font-size:13px;position:relative}
+#controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:inherit;font-size:clamp(13px,1vw,16px);padding:8px 14px;border-radius:10px;border:1px solid #cfc7bd;background:#fff;cursor:pointer;color:var(--ink)}
+.btn:hover{background:#f7f3ee}
+.btn.primary{background:#24211f;color:#fff;border-color:#24211f;font-weight:700}
+.btn.primary:hover{background:#3a3430}
+.btn.on{background:#e9e2d8;border-color:#8d8379;font-weight:700}
+.sel{font-size:clamp(13px,1vw,16px);display:inline-flex;align-items:center;gap:6px}
+.sel select{font:inherit;padding:7px 8px;border-radius:10px;border:1px solid #cfc7bd;background:#fff}
+.spacer{flex:1}
+.keys{font-size:12px;color:var(--muted)}
+/* SVG */
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.lbl{font-size:15px;fill:#2a2522;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;font-weight:700}
+.lblS{font-size:14px;fill:#3a332e;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;font-weight:600}
+.lblIn{font-size:15px;fill:#fff;font-weight:700;paint-order:stroke;stroke-width:3.5px;stroke-linejoin:round}
+.lblIn.b{stroke:#1c3d86} .lblIn.r{stroke:#7a1616}
+.vstate{font-size:14px;font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.lead{stroke:#5b524b;stroke-width:1.4;fill:none}
+.nolabels #g_labels{display:none}
+.hidestates .vstate,.hidestates #g_ptext{display:none}
+@media (max-width:900px){
+  body{height:auto;overflow:auto}
+  main{grid-template-columns:1fr}
+  #stage{height:70vh}
+}
+.lp-back{color:#5d6678;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;padding:4px 12px 4px 0;border-right:1px solid #dfe3ec;align-self:center}.lp-back:hover{color:#1c2333}.lp-back:focus-visible{outline:3px solid #2456c8;outline-offset:2px;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <a class="lp-back" href="../index.html">‹ Übersicht</a>
+  <h1>Der Herzschlag – die vier Phasen der Herztätigkeit</h1>
+  <span class="hint">Schematische Ansicht von vorne: Die <b>rechte</b> Herzhälfte (sauerstoffarmes Blut) liegt im Bild <b>links</b>.</span>
+</header>
+
+<main>
+  <div id="stage" class="card">
+    <div id="cyclePill" class="sys"><b id="pillMain">SYSTOLE</b><span id="pillSub">Kammermuskulatur angespannt</span></div>
+    <div id="soundPop">♪ 1. Herzton</div>
+    <svg id="heart" viewBox="0 0 800 705" preserveAspectRatio="xMidYMid meet" aria-label="Schematisches Herzmodell">
+      <defs>
+        <marker id="arrW" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#fff"/>
+        </marker>
+        <marker id="arrM" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#7a2c1f"/>
+        </marker>
+      </defs>
+    </svg>
+    <div id="startOverlay">
+      <button class="btn primary" id="startBtn">▶ Start: Anspannungsphase</button>
+      <p>Mit „Weiter“ (oder der Pfeiltaste →) gelangst du von Phase zu Phase. Mit „Herzzyklus abspielen“ laufen alle vier Phasen nacheinander ab.</p>
+    </div>
+  </div>
+
+  <aside id="panel" class="card">
+    <div>
+      <div class="phaseNo" id="phaseNo">Phase 1 von 4</div>
+      <div class="phaseTitle" id="phaseTitle">Anspannungsphase</div>
+      <span class="tag sys" id="phaseTag">Systole</span>
+    </div>
+    <div id="puzzle" hidden>
+      <b>Beobachte genau!</b><br>
+      Was machen die Herzkammern und die Vorhöfe? Welche Klappen sind offen, welche geschlossen? In welche Richtung fließt das Blut?
+      <br><button class="btn primary" id="revealBtn">Lösung anzeigen</button>
+    </div>
+    <div id="solution" style="display:flex;flex-direction:column;gap:12px">
+      <ul class="facts" id="facts"></ul>
+      <div class="status">
+        <div class="k">Herzkammern</div><div id="sV"></div>
+        <div class="k">Vorhöfe</div><div id="sA"></div>
+        <div class="k">Segelklappen</div><div id="sAV"></div>
+        <div class="k">Taschenklappen</div><div id="sSL"></div>
+        <div class="k">Blutfluss</div><div id="sF"></div>
+      </div>
+    </div>
+    <div id="pressure" class="box" hidden>
+      <div class="boxTitle">Druckvergleich (linke Herzhälfte)</div>
+      <div class="pbars">
+        <div class="pcol"><div class="pbar"><div class="pfill" id="pbA"></div></div><div class="plab">linker<br>Vorhof</div></div>
+        <div class="pvalve" id="pvAV"></div>
+        <div class="pcol"><div class="pbar"><div class="pfill" id="pbV"></div></div><div class="plab">linke<br>Kammer</div></div>
+        <div class="pvalve" id="pvSL"></div>
+        <div class="pcol"><div class="pbar"><div class="pfill" id="pbArt"></div></div><div class="plab">Aorta<br>&nbsp;</div></div>
+      </div>
+      <div class="small">Ventilprinzip: Eine Klappe öffnet sich nur, wenn der Druck <i>vor</i> ihr größer ist als <i>hinter</i> ihr. Rechts gilt dasselbe – nur mit geringerem Druck.</div>
+    </div>
+    <div class="merke"><b>Merke:</b> <b style="color:var(--sys)">Systole</b> = Anspannungsphase + Austreibungsphase (Kammermuskulatur angespannt).<br>
+      <b style="color:var(--dia)">Diastole</b> = Entspannungsphase + Füllungsphase (Kammermuskulatur entspannt).<br>
+      <span style="color:var(--muted)">Die Begriffe beziehen sich auf die Herzkammern.</span></div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--blue)"></i>sauerstoffarmes Blut</span>
+      <span><i class="sw" style="background:var(--red)"></i>sauerstoffreiches Blut</span>
+      <span><i class="sw" style="background:#f1c6b6"></i>Herzmuskel entspannt (hell, dünn)</span>
+      <span><i class="sw" style="background:#b4553f"></i>Herzmuskel angespannt (dunkel, dick)</span>
+      <span><i class="sw valve"></i>Herzklappe</span>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <div id="cycle">
+    <div class="grp sys">
+      <div class="glabel">SYSTOLE <small>– Kammern angespannt</small></div>
+      <div class="segs">
+        <button class="seg" data-p="0"><span class="fill"></span><span class="lbl"><span class="num">1</span>Anspannungsphase</span></button>
+        <button class="seg" data-p="1"><span class="fill"></span><span class="lbl"><span class="num">2</span>Austreibungsphase</span></button>
+      </div>
+    </div>
+    <div class="grp dia">
+      <div class="glabel">DIASTOLE <small>– Kammern entspannt</small></div>
+      <div class="segs">
+        <button class="seg" data-p="2"><span class="fill"></span><span class="lbl"><span class="num">3</span>Entspannungsphase</span></button>
+        <button class="seg" data-p="3"><span class="fill"></span><span class="lbl"><span class="num">4</span>Füllungsphase</span></button>
+      </div>
+    </div>
+  </div>
+  <div id="controls">
+    <button class="btn" id="prevBtn">◀ Zurück</button>
+    <button class="btn primary" id="nextBtn">Weiter ▶</button>
+    <button class="btn" id="replayBtn">↻ Phase wiederholen</button>
+    <button class="btn" id="autoBtn">▶ Herzzyklus abspielen</button>
+    <label class="sel">Tempo
+      <select id="tempo">
+        <option value="slow">langsam</option>
+        <option value="mid">mittel</option>
+        <option value="real">Echtzeit (75/min)</option>
+      </select>
+    </label>
+    <span class="spacer"></span>
+    <button class="btn on" id="tSound">♪ Herztöne</button>
+    <button class="btn on" id="tLabels">Beschriftung</button>
+    <button class="btn" id="tPressure">Druck</button>
+    <button class="btn" id="tPuzzle">Rätselmodus</button>
+    <button class="btn" id="tFull">⛶ Vollbild</button>
+  </div>
+  <div class="keys">Tasten: → / Leertaste = weiter · ← = zurück · W = wiederholen · A = abspielen/anhalten · B = Beschriftung · T = Herztöne · F = Vollbild</div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const svg=$('heart');
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||svg).appendChild(e);return e;}
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
+const seg=(t,a,b)=>sm((t-a)/(b-a));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const f1=v=>Math.round(v*10)/10;
+function pathStr(cmds,mir,close){
+  return cmds.map(c=>c[0]+' '+c.slice(1).map((v,i)=>f1(i%2===0&&mir?800-v:v)).join(' ')).join(' ')+(close?' Z':'');
+}
+function hex2rgb(h){h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.substr(i,2),16));}
+function mix(a,b,t){const A=hex2rgb(a),B=hex2rgb(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')';}
+
+const COL={b:'#4f7fd9',r:'#d9443f',bD:'#132f78',rD:'#6e0b0b',musR:'#f1c6b6',musC:'#b4553f',musLine:'#8b3a2b',wall:'#e8c2b8',wallLine:'#b27a6d'};
+
+/* ---------------- Ebenen ---------------- */
+const L={};
+['walls','muscle','vblood','cav','arrows','chords','parts','valves','carrows','rings','ptext','labels'].forEach(n=>L[n]=el('g',{id:'g_'+n}));
+
+/* ---------------- Gefäße ---------------- */
+const VESSELS=[
+  {d:'M 343 340 L 343 95 Q 343 48 296 48 L -10 48', W:62,B:50,c:'b'},   // Lungenarterie
+  {d:'M 457 340 L 457 95 Q 457 40 512 40 L 810 40', W:62,B:50,c:'r'},   // Aorta
+  {d:'M -10 150 L 190 150 Q 225 150 225 185 L 225 250', W:46,B:36,c:'b'}, // obere Hohlvene
+  {d:'M -10 292 L 205 292', W:46,B:36,c:'b'},                          // untere Hohlvene
+  {d:'M 810 235 L 592 235', W:38,B:28,c:'r'},                          // Lungenvene
+  {d:'M 810 295 L 592 295', W:38,B:28,c:'r'}                           // Lungenvene
+];
+VESSELS.forEach(v=>{
+  el('path',{d:v.d,fill:'none',stroke:COL.wallLine,'stroke-width':v.W+4},L.walls);
+  el('path',{d:v.d,fill:'none',stroke:COL.wall,'stroke-width':v.W},L.walls);
+  el('path',{d:v.d,fill:'none',stroke:COL[v.c],'stroke-width':v.B},L.vblood);
+});
+
+/* ---------------- Muskel & Hohlräume ---------------- */
+const outer=el('path',{stroke:COL.musLine,'stroke-width':2.5,'stroke-linejoin':'round'},L.muscle);
+const musRAo=el('path',{fill:'none',stroke:COL.musLine,'stroke-linejoin':'round'},L.muscle);
+const musRA=el('path',{fill:'none','stroke-linejoin':'round'},L.muscle);
+const musLAo=el('path',{fill:'none',stroke:COL.musLine,'stroke-linejoin':'round'},L.muscle);
+const musLA=el('path',{fill:'none','stroke-linejoin':'round'},L.muscle);
+const cavRV=el('path',{fill:COL.b},L.cav);
+const cavLV=el('path',{fill:COL.r},L.cav);
+const cavRA=el('path',{fill:COL.b},L.cav);
+const cavLA=el('path',{fill:COL.r},L.cav);
+
+function outerPath(s){
+  const lx=112+s*12, rx=688-s*12, ay=662-s*42, ax=440;
+  return `M 112 340 Q 112 318 135 318 L 665 318 Q 688 318 688 340 C ${f1(rx)} 450 ${f1(rx-85)} 600 ${ax} ${f1(ay)} C ${ax-150} ${f1(ay-22)} ${f1(lx)} 480 112 340 Z`;
+}
+function ventCmds(sq,outerBase,byBase){
+  const sept=385-sq*14, out=outerBase-15+sq*45, by=byBase-sq*110, bx=sept-85, midY=Math.max(by-60,440);
+  return {cmds:[
+    ['M',outerBase,322],['L',385,322],
+    ['C',385,360,sept,380,sept,430],
+    ['C',sept,by-45,bx+50,by,bx,by],
+    ['C',bx-70,by,out,midY,out,430],
+    ['C',out,380,outerBase,350,outerBase,322]
+  ],papL:[out+24,452-sq*30],papR:[sept-26,452-sq*30]};
+}
+function atrCmds(cx,hw,aV,aC){
+  const top=182+(1-aV)*34+aC*14, ins=4+aC*12+(1-aV)*6, r=30, xl=cx-hw+ins, xr=cx+hw-ins;
+  return [['M',cx-hw,330],['L',xl,top+r],['Q',xl,top,xl+r,top],['L',xr-r,top],['Q',xr,top,xr,top+r],['L',cx+hw,330]];
+}
+
+/* ---------------- Blutfluss ---------------- */
+const FLOWS=[
+  {d:'M 20 150 L 190 150 Q 225 150 225 185 L 225 240', c:'b',key:'fVein',spread:8},
+  {d:'M 20 292 L 165 292 Q 205 290 215 266', c:'b',key:'fVein',spread:8},
+  {d:'M 785 235 L 625 235 Q 585 236 572 252', c:'r',key:'fVein',spread:6},
+  {d:'M 785 295 L 625 295 Q 588 294 574 276', c:'r',key:'fVein',spread:6},
+  {d:'M 225 255 L 225 330 Q 226 392 258 428', c:'b',key:'fAV',spread:14},
+  {d:'M 565 255 L 565 330 Q 564 392 532 428', c:'r',key:'fAV',spread:12},
+  {d:'M 292 440 Q 343 400 343 330 L 343 95 Q 343 48 296 48 L 18 48', c:'b',key:'fOut',spread:12},
+  {d:'M 508 440 Q 457 400 457 330 L 457 95 Q 457 40 512 40 L 782 40', c:'r',key:'fOut',spread:12}
+];
+const NS_SAMPLES=240;
+const FL=FLOWS.map(f=>{
+  const p=el('path',{d:f.d,fill:'none',stroke:'#fff','stroke-width':3.5,'stroke-dasharray':'12 12','stroke-linecap':'round','marker-end':'url(#arrW)',opacity:0},L.arrows);
+  const len=p.getTotalLength();
+  const samples=[];
+  for(let i=0;i<=NS_SAMPLES;i++){const q=p.getPointAtLength(len*i/NS_SAMPLES);samples.push([q.x,q.y]);}
+  const n=Math.max(5,Math.round(len/26));
+  const pts=[];
+  for(let i=0;i<n;i++){
+    pts.push({u:(i+Math.random()*0.5)/n,off:(Math.random()*2-1)*f.spread,
+      c:el('circle',{r:4.3,fill:COL[f.c+'D'],stroke:'#fff','stroke-width':1.3,opacity:0},L.parts)});
+  }
+  return Object.assign({},f,{p,len,samples,pts,pos:0,alpha:0});
+});
+function sampleAt(f,u){
+  const x=u*NS_SAMPLES, i=Math.min(NS_SAMPLES-1,Math.floor(x)), k=x-i, a=f.samples[i], b=f.samples[i+1];
+  return [a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k, b[0]-a[0], b[1]-a[1]];
+}
+
+/* ---------------- Sehnenfäden & Papillarmuskeln ---------------- */
+const chords=[];for(let i=0;i<8;i++)chords.push(el('line',{stroke:'#fbe9c8','stroke-width':1.6,opacity:.95},L.chords));
+const paps=[];for(let i=0;i<4;i++)paps.push(el('ellipse',{rx:9,ry:13,stroke:COL.musLine,'stroke-width':1.5},L.chords));
+
+/* ---------------- Klappen ---------------- */
+function mkLeaf(){
+  const o=el('path',{fill:'none',stroke:'#6b4a1f','stroke-width':8.5,'stroke-linecap':'round'},L.valves);
+  const c=el('path',{fill:'none',stroke:'#fff4d8','stroke-width':5,'stroke-linecap':'round'},L.valves);
+  return d=>{o.setAttribute('d',d);c.setAttribute('d',d);};
+}
+const leafRV1=mkLeaf(),leafRV2=mkLeaf(),leafLV1=mkLeaf(),leafLV2=mkLeaf();
+const cuspP1=mkLeaf(),cuspP2=mkLeaf(),cuspA1=mkLeaf(),cuspA2=mkLeaf();
+function segel(hx,hy,Ln,dir,open){
+  const th=(-7+82*open)*Math.PI/180, dx=Math.cos(th)*dir, dy=Math.sin(th);
+  const tx=hx+dx*Ln, ty=hy+dy*Ln, nx=Math.sin(th)*dir, ny=-Math.cos(th), b=lerp(11,-5,open);
+  const cx=hx+dx*Ln*0.5+nx*b, cy=hy+dy*Ln*0.5+ny*b;
+  return {d:`M ${hx} ${hy} Q ${f1(cx)} ${f1(cy)} ${f1(tx)} ${f1(ty)}`,tip:[tx,ty],mid:[hx+dx*Ln*0.6,hy+dy*Ln*0.6]};
+}
+function taschen(wx,s,open){
+  const C=[wx+s*lerp(6,3,open),lerp(334,290,open)], T=[wx+s*lerp(25,9,open),lerp(306,262,open)];
+  return `M ${wx} 298 Q ${f1(C[0])} ${f1(C[1])} ${f1(T[0])} ${f1(T[1])}`;
+}
+
+/* ---------------- Kontraktionspfeile ---------------- */
+const gVA=el('g',{opacity:0},L.carrows), gAA=el('g',{opacity:0},L.carrows);
+const arr=(d,g)=>el('path',{d,stroke:'#7a2c1f','stroke-width':4,fill:'none','marker-end':'url(#arrM)','stroke-linecap':'round'},g);
+arr('M 58 480 L 98 480',gVA); arr('M 742 480 L 702 480',gVA); arr('M 440 702 L 440 678',gVA);
+arr('M 102 222 L 132 222',gAA); arr('M 700 265 L 668 265',gAA);
+
+/* ---------------- Druck-Texte in den Kammern ---------------- */
+const pt1=el('text',{x:262,y:448,'text-anchor':'middle',class:'lblIn b'},L.ptext);
+const pt2=el('text',{x:540,y:448,'text-anchor':'middle',class:'lblIn r'},L.ptext);
+const pt1b=el('text',{x:262,y:466,'text-anchor':'middle',class:'lblIn b',style:'font-size:13px'},L.ptext);
+const pt2b=el('text',{x:540,y:466,'text-anchor':'middle',class:'lblIn r',style:'font-size:13px'},L.ptext);
+
+/* ---------------- Beschriftung ---------------- */
+function T(x,y,txt,cls,anchor,extra){const t=el('text',Object.assign({x,y,class:cls,'text-anchor':anchor||'start'},extra||{}),L.labels);t.textContent=txt;return t;}
+function lead(x1,y1,x2,y2){el('line',{x1,y1,x2,y2,class:'lead'},L.labels);el('circle',{cx:x2,cy:y2,r:2.5,fill:'#5b524b'},L.labels);}
+T(225,302,'rechter Vorhof','lblIn b','middle');
+T(565,306,'linker Vorhof','lblIn r','middle');
+T(262,418,'rechte Kammer','lblIn b','middle');
+T(540,418,'linke Kammer','lblIn r','middle');
+T(150,54,'Lungenarterie  →  zur Lunge','lblIn b','middle',{style:'font-size:14px'});
+T(650,46,'Aorta  →  zum Körper','lblIn r','middle',{style:'font-size:14px'});
+T(12,121,'obere Hohlvene (vom Körper)','lblS');
+T(12,247,'untere Hohlvene','lblS'); T(12,263,'(vom Körper)','lblS');
+T(788,191,'Lungenvenen','lblS','end'); T(788,208,'(von der Lunge)','lblS','end');
+T(400,470,'Herzscheidewand','lblS','middle',{transform:'rotate(-90 400 470)',style:'font-size:13px'});
+// Klappen mit Zustand
+T(12,392,'Segelklappe','lbl'); lead(106,388,168,330);
+const stAV1=T(12,411,'','vstate');
+T(788,392,'Segelklappe','lbl','end'); lead(694,388,612,330);
+const stAV2=T(788,411,'','vstate','end');
+T(262,96,'Taschenklappe','lbl','middle'); lead(292,118,322,292);
+const stSL1=T(262,114,'','vstate','middle');
+T(538,96,'Taschenklappe','lbl','middle'); lead(508,118,478,292);
+const stSL2=T(538,114,'','vstate','middle');
+
+/* ---------------- Ringe (Klappenschluss) ---------------- */
+let rings=[];
+function addRing(x,y){
+  const c=el('circle',{cx:x,cy:y,r:8,fill:'none',stroke:'#ff9800','stroke-width':4,opacity:1},L.rings);
+  rings.push({c,start:clock});
+}
+
+/* ---------------- Phasen ---------------- */
+const PH=[
+ {name:'Anspannungsphase',part:'sys',
+  facts:[
+   'Die Muskulatur der Herzkammern <b>spannt sich an</b>. Der Druck in den Kammern steigt schnell.',
+   'Dadurch werden die <b>Segelklappen zugedrückt</b> → <b>1. Herzton</b>. Die Sehnenfäden verhindern, dass sie in die Vorhöfe umschlagen.',
+   'Die <b>Taschenklappen bleiben noch geschlossen</b>, denn in Aorta und Lungenarterie ist der Druck noch höher.',
+   '<b>Alle vier Klappen sind zu:</b> Die Blutmenge in den Kammern bleibt gleich.',
+   'Die Vorhöfe sind entspannt und füllen sich mit Blut aus den Venen.'],
+  sV:'spannen sich an – Druck steigt', sA:'entspannt – füllen sich',
+  sF:'Venen → Vorhöfe. Die Kammern sind verschlossen: kein Zu- oder Abfluss.',
+  events:[{t:0.12,type:'S1'}],
+  state:t=>({av:1-seg(t,0,0.14),sl:0,vC:seg(t,0,0.55),vV:1,aC:0,aV:lerp(0.15,0.35,t),
+    pA:lerp(7,6,t),pV:lerp(6,82,seg(t,0.02,1)),pArt:lerp(84,81,t),
+    fVein:0.6,fAV:0.35*(1-seg(t,0,0.12)),fOut:0})
+ },
+ {name:'Austreibungsphase',part:'sys',
+  facts:[
+   'Der Druck in den Kammern ist jetzt höher als in den Arterien → die <b>Taschenklappen öffnen sich</b>.',
+   'Die Kammern <b>ziehen sich zusammen</b> und pressen das Blut hinaus:<br>rechte Kammer → Lungenarterie → Lunge (sauerstoffarm),<br>linke Kammer → Aorta → Körper (sauerstoffreich).',
+   'Die <b>Segelklappen bleiben geschlossen</b> – kein Blut fließt zurück in die Vorhöfe.',
+   'Die Vorhöfe sind weiter entspannt und füllen sich.',
+   'Die Druckwelle in den Arterien kannst du als <b>Puls</b> fühlen.'],
+  sV:'angespannt – ziehen sich zusammen', sA:'entspannt – füllen sich',
+  sF:'Kammern → Arterien (zur Lunge bzw. zum Körper). Venen → Vorhöfe.',
+  events:[],
+  state:t=>{
+    const pV=t<0.4?lerp(82,122,sm(t/0.4)):lerp(122,100,sm((t-0.4)/0.6));
+    return {av:0,sl:seg(t,0,0.12),vC:1,vV:1-seg(t,0.04,0.95),aC:0,aV:lerp(0.35,0.8,t),
+      pA:lerp(6,9,t),pV,pArt:lerp(81,pV-2,seg(t,0,0.12)),
+      fVein:0.6,fAV:0,fOut:seg(t,0.04,0.14)};
+  }
+ },
+ {name:'Entspannungsphase',part:'dia',
+  facts:[
+   'Die Kammermuskulatur <b>erschlafft</b>, der Druck in den Kammern fällt.',
+   'Das Blut in den Arterien drückt zurück und füllt die „Taschen“ → die <b>Taschenklappen schließen sich</b> → <b>2. Herzton</b>.',
+   'Die <b>Segelklappen sind noch geschlossen</b>, weil der Druck in den Kammern noch höher ist als in den Vorhöfen.',
+   '<b>Wieder sind alle Klappen zu</b> – die Blutmenge in den Kammern bleibt gleich.',
+   'Die Vorhöfe sind jetzt prall mit Blut gefüllt.'],
+  sV:'entspannen sich – Druck fällt', sA:'entspannt – prall gefüllt',
+  sF:'Venen → Vorhöfe. Die Kammern sind verschlossen: kein Zu- oder Abfluss.',
+  events:[{t:0.12,type:'S2'}],
+  state:t=>({av:0,sl:1-seg(t,0,0.12),vC:1-seg(t,0.04,0.8),vV:0,aC:0,aV:lerp(0.8,1,t),
+    pA:lerp(9,11,t),pV:lerp(100,10,seg(t,0,1)),pArt:lerp(98,90,t),
+    fVein:0.6,fAV:0,fOut:1-seg(t,0,0.1)})
+ },
+ {name:'Füllungsphase',part:'dia',
+  facts:[
+   'Der Druck in den Kammern ist jetzt niedriger als in den Vorhöfen → die <b>Segelklappen öffnen sich</b>.',
+   'Blut strömt aus den Vorhöfen in die <b>entspannten Kammern</b> – der größte Teil fließt von allein hinein.',
+   'Am Ende <b>ziehen sich die Vorhöfe zusammen</b> und drücken noch etwas Blut in die Kammern.',
+   'Die <b>Taschenklappen bleiben geschlossen</b> – kein Blut fließt aus den Arterien zurück.',
+   'Danach beginnt der nächste Herzschlag mit der Anspannungsphase.'],
+  sV:'entspannt – füllen sich mit Blut', sA:null,
+  sF:'Venen → Vorhöfe → Kammern.',
+  events:[],
+  state:t=>{
+    const aC=seg(t,0.66,0.78)*(1-seg(t,0.84,0.97));
+    const pA=lerp(11,7,seg(t,0,0.55))+5*aC;
+    return {av:seg(t,0,0.12),sl:0,vC:0,vV:0.72*seg(t,0.04,0.55)+0.28*seg(t,0.7,0.92),aC,
+      aV:1-0.55*seg(t,0.04,0.55)-0.30*seg(t,0.7,0.92),
+      pA,pV:pA-1-0.5*seg(t,0,0.2),pArt:lerp(90,84,t),
+      fVein:0.6,fAV:Math.min(1,seg(t,0.02,0.1)*(0.35+0.65*(1-seg(t,0.4,0.6))+0.65*aC)),fOut:0};
+  }
+ }
+];
+
+/* ---------------- Zeichnen ---------------- */
+let lastRingVisible=0;
+function render(S){
+  const s=0.35*S.vC+0.65*(1-S.vV), sq=1-S.vV;
+  const mc=mix(COL.musR,COL.musC,S.vC);
+  outer.setAttribute('d',outerPath(s)); outer.setAttribute('fill',mc);
+  const rv=ventCmds(sq,150,590), lv=ventCmds(sq,170,615);
+  cavRV.setAttribute('d',pathStr(rv.cmds,false,true));
+  cavLV.setAttribute('d',pathStr(lv.cmds,true,true));
+  const ra=atrCmds(225,75,S.aV,S.aC), la=atrCmds(565,65,S.aV,S.aC);
+  const am=mix(COL.musR,COL.musC,S.aC), aw=14+10*S.aC;
+  [[musRAo,musRA,ra],[musLAo,musLA,la]].forEach(([o,m,c])=>{
+    const d=pathStr(c,false,false);
+    o.setAttribute('d',d);o.setAttribute('stroke-width',aw+3);
+    m.setAttribute('d',d);m.setAttribute('stroke',am);m.setAttribute('stroke-width',aw);
+  });
+  cavRA.setAttribute('d',pathStr(ra,false,true));
+  cavLA.setAttribute('d',pathStr(la,false,true));
+  // Segelklappen
+  const a1=segel(152,323,73,1,S.av), a2=segel(298,323,73,-1,S.av);
+  const b1=segel(502,323,63,1,S.av), b2=segel(628,323,63,-1,S.av);
+  leafRV1(a1.d);leafRV2(a2.d);leafLV1(b1.d);leafLV2(b2.d);
+  // Taschenklappen
+  cuspP1(taschen(318,1,S.sl));cuspP2(taschen(368,-1,S.sl));
+  cuspA1(taschen(432,1,S.sl));cuspA2(taschen(482,-1,S.sl));
+  // Papillarmuskeln & Sehnenfäden
+  const P=[rv.papL,rv.papR,[800-lv.papR[0],lv.papR[1]],[800-lv.papL[0],lv.papL[1]]];
+  const leaves=[a1,a2,b1,b2];
+  for(let i=0;i<4;i++){
+    paps[i].setAttribute('cx',f1(P[i][0]));paps[i].setAttribute('cy',f1(P[i][1]));paps[i].setAttribute('fill',mc);
+    const top=[P[i][0],P[i][1]-10];
+    [leaves[i].tip,leaves[i].mid].forEach((q,j)=>{
+      const ln=chords[i*2+j];
+      ln.setAttribute('x1',f1(q[0]));ln.setAttribute('y1',f1(q[1]));
+      ln.setAttribute('x2',f1(top[0]));ln.setAttribute('y2',f1(top[1]));
+    });
+  }
+  gVA.setAttribute('opacity',S.vC.toFixed(3));
+  gAA.setAttribute('opacity',S.aC.toFixed(3));
+}
+
+const BASE_SPEED=115;
+const SPF={slow:1,mid:1.8,real:4.5};
+function updateFlows(S,dt){
+  FL.forEach(f=>{
+    const s=clamp(S[f.key],0,1);
+    f.alpha+=(s-f.alpha)*Math.min(1,dt*(tempo==='real'?20:8));
+    const v=BASE_SPEED*SPF[tempo]*(0.45+s);
+    f.pos=(f.pos+dt*v/f.len)%1;
+    f.p.setAttribute('opacity',(f.alpha*0.7).toFixed(3));
+    f.p.setAttribute('stroke-dashoffset',(-f.pos*f.len).toFixed(1));
+    f.pts.forEach(pt=>{
+      const u=(pt.u+f.pos)%1;
+      const q=sampleAt(f,u), l=Math.hypot(q[2],q[3])||1;
+      const X=q[0]-q[3]/l*pt.off, Y=q[1]+q[2]/l*pt.off;
+      const a=f.alpha*Math.min(1,u/0.06,(1-u)/0.06);
+      pt.c.setAttribute('cx',X.toFixed(1));pt.c.setAttribute('cy',Y.toFixed(1));
+      pt.c.setAttribute('opacity',a.toFixed(3));
+    });
+  });
+}
+function updateEffects(){
+  rings=rings.filter(r=>{
+    const k=(clock-r.start)/0.9;
+    if(k>=1){r.c.remove();return false;}
+    r.c.setAttribute('r',(8+42*k).toFixed(1));
+    r.c.setAttribute('opacity',(1-k).toFixed(3));
+    return true;
+  });
+}
+
+/* ---------------- Herztöne (Web Audio, offline) ---------------- */
+let actx=null, soundOn=true;
+function unlockAudio(){
+  try{
+    if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)actx=new AC();}
+    if(actx&&actx.state==='suspended')actx.resume();
+  }catch(e){}
+}
+function heartSound(n){
+  if(!soundOn||!actx||actx.state!=='running')return;
+  const t0=actx.currentTime+0.005;
+  const out=actx.createGain();out.gain.value=0.9;
+  const comp=actx.createDynamicsCompressor();out.connect(comp);comp.connect(actx.destination);
+  const P=n===1?{f:[120,62],dur:0.17,noise:260,ng:0.35,hits:[0,0.028]}:{f:[175,105],dur:0.11,noise:420,ng:0.3,hits:[0,0.012]};
+  P.hits.forEach((d,i)=>{
+    const o=actx.createOscillator();o.type='triangle';
+    o.frequency.setValueAtTime(P.f[0]*(i?1.12:1),t0+d);
+    o.frequency.exponentialRampToValueAtTime(P.f[1],t0+d+P.dur);
+    const g=actx.createGain();
+    g.gain.setValueAtTime(0.0001,t0+d);
+    g.gain.exponentialRampToValueAtTime(i?0.5:0.85,t0+d+0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+d+P.dur);
+    o.connect(g);g.connect(out);o.start(t0+d);o.stop(t0+d+P.dur+0.03);
+  });
+  const len=Math.floor(actx.sampleRate*P.dur), buf=actx.createBuffer(1,len,actx.sampleRate), ch=buf.getChannelData(0);
+  for(let i=0;i<len;i++)ch[i]=Math.random()*2-1;
+  const src=actx.createBufferSource();src.buffer=buf;
+  const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=P.noise;lp.Q.value=0.7;
+  const ng=actx.createGain();
+  ng.gain.setValueAtTime(0.0001,t0);ng.gain.exponentialRampToValueAtTime(P.ng,t0+0.006);ng.gain.exponentialRampToValueAtTime(0.0001,t0+P.dur);
+  src.connect(lp);lp.connect(ng);ng.connect(out);src.start(t0);src.stop(t0+P.dur+0.03);
+}
+let popTimer=null;
+function showPop(txt){
+  const p=$('soundPop');p.innerHTML=txt;p.classList.add('show');
+  clearTimeout(popTimer);popTimer=setTimeout(()=>p.classList.remove('show'),tempo==='real'?450:1800);
+}
+function trigger(type){
+  if(type==='S1'){
+    heartSound(1);addRing(225,323);addRing(565,323);
+    showPop('♪ 1. Herzton – dumpf, länger („Lub“)<br><span style="font-weight:500;font-size:.85em">Kammern spannen sich an, Segelklappen schließen</span>');
+  }else if(type==='S2'){
+    heartSound(2);addRing(343,305);addRing(457,305);
+    showPop('♪ 2. Herzton – hell, kurz („Dub“)<br><span style="font-weight:500;font-size:.85em">Taschenklappen schließen</span>');
+  }
+}
+
+/* ---------------- Steuerung ---------------- */
+const DUR={slow:[3.5,4.5,3.5,5.5],mid:[1.6,2.2,1.6,2.6],real:[0.05,0.25,0.08,0.42]};
+let cur=0,t=0,running=false,auto=false,tempo='slow',started=false;
+let last=null,clock=0,puzzleOn=false,revealed=false;
+
+function fireEvents(p,a,b){PH[p].events.forEach(e=>{if(e.t>a&&e.t<=b)trigger(e.type);});}
+
+function setPhaseUI(){
+  const ph=PH[cur];
+  $('phaseNo').textContent='Phase '+(cur+1)+' von 4';
+  $('phaseTitle').textContent=ph.name;
+  const tag=$('phaseTag');
+  tag.className='tag '+ph.part;
+  tag.textContent=ph.part==='sys'?'Systole (Kammer-Systole)':'Diastole (Kammer-Diastole)';
+  $('facts').innerHTML=ph.facts.map(f=>'<li>'+f+'</li>').join('');
+  $('sV').textContent=ph.sV;
+  $('sF').textContent=ph.sF;
+  if(ph.sA)$('sA').textContent=ph.sA;
+  const pill=$('cyclePill');
+  pill.className=ph.part;
+  $('pillMain').textContent=ph.part==='sys'?'SYSTOLE':'DIASTOLE';
+  $('pillSub').textContent=ph.part==='sys'?'Kammermuskulatur angespannt':'Kammermuskulatur entspannt';
+  document.querySelectorAll('.seg').forEach(b=>{
+    const p=+b.dataset.p;b.classList.toggle('active',p===cur);
+    if(p!==cur)b.querySelector('.fill').style.width='0';
+  });
+  revealed=false;applyPuzzle();
+  // Druck-Texte
+  const txt=cur===0?['Druck steigt ↑','alle Klappen zu']:cur===2?['Druck sinkt ↓','alle Klappen zu']:['',''];
+  pt1.textContent=pt2.textContent=txt[0];pt1b.textContent=pt2b.textContent=txt[1];
+}
+function goPhase(i){cur=i;t=0;running=true;setPhaseUI();}
+function startIfNeeded(){
+  if(!started){started=true;$('startOverlay').style.display='none';}
+  unlockAudio();
+}
+function next(){startIfNeeded();stopAuto();goPhase((cur+1)%4);}
+function prev(){startIfNeeded();stopAuto();goPhase((cur+3)%4);}
+function replay(){startIfNeeded();goPhase(cur);}
+function stopAuto(){auto=false;$('autoBtn').textContent='▶ Herzzyklus abspielen';$('autoBtn').classList.remove('on');}
+function toggleAuto(){
+  startIfNeeded();
+  if(auto){stopAuto();return;}
+  auto=true;$('autoBtn').textContent='⏸ Anhalten';$('autoBtn').classList.add('on');
+  if(t>=1)goPhase((cur+1)%4);else running=true;
+}
+
+/* Statusanzeigen */
+const cache={};
+function setHTML(id,html){if(cache[id]!==html){cache[id]=html;$(id).innerHTML=html;}}
+function vStat(v,opening){
+  if(v>0.97)return['offen','open'];
+  if(v<0.03)return['geschlossen','closed'];
+  return opening?['öffnet sich …','trans']:['schließt sich …','trans'];
+}
+const VCOL={open:'#2e7d32',closed:'#c62828',trans:'#c76f00'};
+function updateLive(S){
+  const avS=vStat(S.av,cur===3), slS=vStat(S.sl,cur===1);
+  setHTML('sAV','<span class="st '+avS[1]+'">'+avS[0]+'</span>');
+  setHTML('sSL','<span class="st '+slS[1]+'">'+slS[0]+'</span>');
+  if(cur===3)setHTML('sA',S.aC>0.2?'<b>ziehen sich zusammen</b> (drücken Restblut in die Kammern)':'entspannt – Blut fließt in die Kammern');
+  [[stAV1,avS],[stAV2,avS],[stSL1,slS],[stSL2,slS]].forEach(([e,st])=>{
+    if(e._t!==st[0]){e._t=st[0];e.textContent=st[0];e.setAttribute('fill',VCOL[st[1]]);}
+  });
+  const fill=document.querySelector('.seg[data-p="'+cur+'"] .fill');
+  if(fill)fill.style.width=(t*100).toFixed(1)+'%';
+  // Druckbalken
+  const h=p=>clamp(p/130*100,2,100).toFixed(1)+'%';
+  $('pbA').style.height=h(S.pA);$('pbV').style.height=h(S.pV);$('pbArt').style.height=h(S.pArt);
+  setHTML('pvAV','Segelklappe<br><span class="st '+avS[1]+'">'+(avS[1]==='open'?'offen':avS[1]==='closed'?'zu':'…')+'</span>');
+  setHTML('pvSL','Taschenklappe<br><span class="st '+slS[1]+'">'+(slS[1]==='open'?'offen':slS[1]==='closed'?'zu':'…')+'</span>');
+  // Drucktexte einblenden
+  const op=(cur===0||cur===2)?seg(t,0.1,0.3):0;
+  L.ptext.setAttribute('opacity',op.toFixed(3));
+}
+
+function applyPuzzle(){
+  const hide=puzzleOn&&!revealed;
+  $('puzzle').hidden=!hide;
+  $('solution').style.display=hide?'none':'flex';
+  svg.classList.toggle('hidestates',hide);
+}
+
+/* Hauptschleife */
+function frame(ts){
+  const dt=last===null?0:Math.min(0.05,(ts-last)/1000);last=ts;clock+=dt;
+  if(running){
+    const D=DUR[tempo];
+    let nt=t+dt/D[cur];
+    if(nt>=1){
+      fireEvents(cur,t,1);
+      if(auto){
+        const rest=(nt-1)*D[cur];
+        cur=(cur+1)%4;setPhaseUI();
+        nt=Math.min(0.999,rest/D[cur]);
+        fireEvents(cur,-1,nt);t=nt;
+      }else{t=1;running=false;}
+    }else{fireEvents(cur,t,nt);t=nt;}
+  }
+  const S=PH[cur].state(t);
+  render(S);updateFlows(S,dt);updateLive(S);updateEffects();
+  requestAnimationFrame(frame);
+}
+
+/* Bedienelemente */
+$('startBtn').addEventListener('click',()=>{startIfNeeded();goPhase(0);});
+$('nextBtn').addEventListener('click',next);
+$('prevBtn').addEventListener('click',prev);
+$('replayBtn').addEventListener('click',replay);
+$('autoBtn').addEventListener('click',toggleAuto);
+$('tempo').addEventListener('change',e=>{tempo=e.target.value;e.target.blur();});
+document.querySelectorAll('.seg').forEach(b=>b.addEventListener('click',()=>{startIfNeeded();stopAuto();goPhase(+b.dataset.p);}));
+function toggleBtn(id,on){$(id).classList.toggle('on',on);}
+function toggleSound(){soundOn=!soundOn;toggleBtn('tSound',soundOn);if(soundOn)unlockAudio();}
+function toggleLabels(){const off=svg.classList.toggle('nolabels');toggleBtn('tLabels',!off);}
+function togglePressure(){const p=$('pressure');p.hidden=!p.hidden;toggleBtn('tPressure',!p.hidden);}
+function togglePuzzle(){puzzleOn=!puzzleOn;revealed=false;toggleBtn('tPuzzle',puzzleOn);applyPuzzle();}
+function toggleFull(){
+  if(!document.fullscreenElement){(document.documentElement.requestFullscreen||function(){}).call(document.documentElement);}
+  else document.exitFullscreen();
+}
+$('tSound').addEventListener('click',toggleSound);
+$('tLabels').addEventListener('click',toggleLabels);
+$('tPressure').addEventListener('click',togglePressure);
+$('tPuzzle').addEventListener('click',togglePuzzle);
+$('tFull').addEventListener('click',toggleFull);
+$('revealBtn').addEventListener('click',()=>{revealed=true;applyPuzzle();});
+document.addEventListener('keydown',e=>{
+  if(e.target&&e.target.tagName==='SELECT')return;
+  const k=e.key;
+  if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'){e.preventDefault();next();}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();prev();}
+  else if(k==='w'||k==='W'){replay();}
+  else if(k==='a'||k==='A'){toggleAuto();}
+  else if(k==='b'||k==='B'){toggleLabels();}
+  else if(k==='t'||k==='T'){toggleSound();}
+  else if(k==='f'||k==='F'){toggleFull();}
+});
+// Buttons nach Klick entfokussieren, damit die Leertaste nicht den Button erneut auslöst
+document.querySelectorAll('button').forEach(b=>b.addEventListener('mouseup',()=>b.blur()));
+
+setPhaseUI();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

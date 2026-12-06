@@ -1,4 +1,4 @@
-# Lernplattform – Chemie & NwT
+# Lernplattform – Naturwissenschaften
 
 Adresse für die Schülerinnen und Schüler: **https://meepthebeep.github.io**
 
@@ -20,20 +20,23 @@ Adresse für die Schülerinnen und Schüler: **https://meepthebeep.github.io**
 
    ```js
    {
-     symbol: "Gg",
-     titel: "Chemisches Gleichgewicht",
+     symbol: "Ab",
+     titel: "Titel der Animation",
      fach: "Chemie",
-     thema: "Gleichgewichte",
+     klasse: 9,
+     thema: "Atombau",
      art: "Animation",
      beschreibung: "Kurzer Satz, worum es geht.",
-     link: "animationen/chemisches-gleichgewicht.html"
+     link: "animationen/dateiname.html"
    },
    ```
 
 3. *Commit changes* – nach etwa einer Minute ist die Kachel online.
 
-Ein neues Fach (z. B. `"NwT"`) erscheint automatisch als Filter-Knopf,
-neue Themen automatisch als Überschrift.
+Die Startseite sortiert nach **Fach** und darin nach **Klasse** (aufsteigend).
+Ein neues Fach (z. B. `"NwT"`) erscheint automatisch als Filter-Knopf, eine neue
+Klasse automatisch als Überschrift. Einträge ohne `klasse` landen unter „Weitere“.
+Das Thema steht klein oben links auf der Kachel.
 
 **Optional:** Damit die Schüler aus der Übung zurückfinden, oben in die Datei einen Link
 `<a href="../index.html">Übersicht</a>` setzen (wie in `uebungen/oxidationszahlen.html`).

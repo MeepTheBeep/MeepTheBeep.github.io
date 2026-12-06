@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ionisierungsenergie, Energiestufenmodell und Schalenmodell</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1c2333;--muted:#5d6678;--line:#dfe3ec;--accent:#1c2333;
+  --k:#3a6ad6;--l:#14915f;--m:#e07b00;--gold:#f0a21a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{font-size:21px;margin:0}
+header h1 span{color:var(--muted);font-weight:500}
+.opts{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;padding:7px 12px;font-size:14px;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--accent);color:#fff}
+.lbl{font-size:13px;color:var(--muted);margin-right:4px}
+.iconbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;cursor:pointer;font-size:14px}
+main{max-width:1280px;margin:0 auto;padding:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stage{position:relative;width:100%;aspect-ratio:1200/600;border-radius:12px;background:#fbfcfe;border:1px solid var(--line);overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.bottom{display:grid;grid-template-columns:1fr 300px;gap:16px;margin-top:14px;align-items:start}
+.bottom h2{margin:0 0 6px;font-size:20px}
+.bottom p{margin:0 0 8px;font-size:17px;line-height:1.5}
+.ctrl{display:flex;flex-direction:column;gap:8px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;font-size:16px;cursor:pointer;color:var(--ink)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.eval{background:#fff8e6;border-color:var(--gold);font-weight:700}
+.btn:disabled{opacity:.4;cursor:default}
+.row2{display:flex;gap:8px}.row2 .btn{flex:1}
+.status{display:inline-block;font-weight:700;font-size:15px;padding:4px 10px;border-radius:8px;background:#eef0f5;margin-bottom:8px}
+.merke{border:2px solid var(--gold);background:#fff8e6;border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.5;margin-top:6px}
+.merke b{color:#9a6200}
+.hint{font-size:13.5px;color:var(--muted)}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px;color:var(--muted);margin-top:8px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:middle}
+@media (max-width:900px){.bottom{grid-template-columns:1fr}}
+.lp-back{color:#5d6678;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;padding:4px 12px 4px 0;border-right:1px solid #dfe3ec;align-self:center}.lp-back:hover{color:#1c2333}.lp-back:focus-visible{outline:3px solid #2456c8;outline-offset:2px;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <a class="lp-back" href="../index.html">‹ Übersicht</a>
+  <h1>Ionisierungsenergie <span>· vom Energiestufenmodell zum Schalenmodell</span></h1>
+  <div class="opts">
+    <span><span class="lbl">Element:</span><span class="seg" id="elSeg">
+      <button data-v="Li">Li</button><button data-v="Na" class="on">Na</button><button data-v="Mg">Mg</button><button data-v="Al">Al</button></span></span>
+    <span><span class="lbl">Schalen farbig:</span><span class="seg" id="colSeg"><button data-v="1" class="on">an</button><button data-v="0">aus</button></span></span>
+    <span><span class="lbl">Diagramm:</span><span class="seg" id="oriSeg"><button data-v="down" class="on">wie Energiestufen</button><button data-v="up">klassisch</button></span></span>
+    <span><span class="lbl">Skala:</span><span class="seg" id="scSeg"><button data-v="log" class="on">logarithmisch</button><button data-v="lin">linear</button></span></span>
+    <button class="iconbtn" id="fs">⛶ Vollbild</button>
+  </div>
+</header>
+<main>
+  <div class="panel">
+    <div class="stage"><canvas id="cv"></canvas></div>
+    <div class="leg" id="leg"></div>
+    <div class="bottom">
+      <div>
+        <div class="status" id="status"></div>
+        <h2 id="title"></h2>
+        <div id="text"></div>
+      </div>
+      <div class="ctrl">
+        <button class="btn primary" id="remove">Elektron entfernen ▶</button>
+        <div class="row2"><button class="btn" id="undo">◀ zurück</button><button class="btn" id="auto">▶▶ alle</button></div>
+        <button class="btn eval" id="eval" disabled>Auswertung zeigen</button>
+        <button class="btn" id="reset">↺ Neu beginnen</button>
+        <div class="hint">Tasten: → Elektron entfernen · ← zurück</div>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+(()=>{"use strict";
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const fmt=v=>Math.round(v).toLocaleString("de-DE").replace(/\./g," ");
+const SUP="⁰¹²³⁴⁵⁶⁷⁸⁹";
+const sup=n=>n===0?"":(n===1?"":String(n).split("").map(d=>SUP[+d]).join(""))+"⁺";
+const C={ink:"#1c2333",muted:"#5d6678",grey:"#8a93a6",gold:"#f0a21a"};
+const SHELLCOL=["#3a6ad6","#14915f","#e07b00"];
+const SHELLNAME=["K","L","M"];
+
+/* Daten: Ionisierungsenergien in kJ/mol (gerundet, Tabellenwerte) */
+const DATA={
+  Li:{name:"Lithium",Z:3,shells:[2,1],IE:[520.2,7298.1,11815.0]},
+  Na:{name:"Natrium",Z:11,shells:[2,8,1],IE:[495.8,4562,6910.3,9543,13354,16613,20117,25496,28932,141362,159076]},
+  Mg:{name:"Magnesium",Z:12,shells:[2,8,2],IE:[737.7,1450.7,7732.7,10542.5,13630,18020,21711,25661,31653,35458,169988,189368]},
+  Al:{name:"Aluminium",Z:13,shells:[2,8,3],IE:[577.5,1816.7,2744.8,11577,14842,18379,23326,27465,31853,38473,42647,201266,222316]}
+};
+let el="Na", D, order=[], removed=0, anim=null, evalOn=false, colored=true, ori="down", scale="log", autoTimer=null, T=0;
+// order[k] = {shell, slot}: k-tes entferntes Elektron (äußerste Schale zuerst)
+function build(){
+  D=DATA[el]; order=[];
+  for(let s=D.shells.length-1;s>=0;s--) for(let j=D.shells[s]-1;j>=0;j--) order.push({shell:s,slot:j});
+  removed=0; anim=null; evalOn=false; stopAuto(); updateUI();
+}
+
+/* Geometrie */
+const W=1200,H=600, LIMIT=96, BASE=578;
+const depth=ie=> scale==="log" ? 140*Math.log10(Math.max(ie,100)/100) : 470*ie/230000;
+const cv=document.getElementById("cv");
+function setup(){const dpr=Math.max(1,devicePixelRatio||1),r=cv.getBoundingClientRect(),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;} const c=cv.getContext("2d");c.setTransform(w/W,0,0,h/H,0,0);return c;}
+function arrow(c,x1,y1,x2,y2,col,lw,hd){const a=Math.atan2(y2-y1,x2-x1);hd=hd||11;c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw;c.lineCap="round";
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-Math.cos(a)*hd*.7,y2-Math.sin(a)*hd*.7);c.stroke();
+  c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-Math.cos(a-.42)*hd,y2-Math.sin(a-.42)*hd);c.lineTo(x2-Math.cos(a+.42)*hd,y2-Math.sin(a+.42)*hd);c.closePath();c.fill();}
+const shellCol=s=> (colored||evalOn) ? SHELLCOL[s] : C.grey;
+
+/* Zustand pro Elektron */
+const ANIMDUR=1.9;
+function prog(){ return anim? clamp(anim.t/ANIMDUR,0,1):1; }
+const view=()=>evalOn?0:removed;
+function firstRemaining(s,n){ for(let k=n;k<order.length;k++) if(order[k].shell===s) return k; return -1; }
+function levelDepth(s){
+  // Tiefe der Energiestufe = Energie, die das nächste Elektron dieser Schale benötigt
+  if(anim && !evalOn && order[anim.k].shell===s){
+    const k=anim.k, nxt=firstRemaining(s,k+1), u=ease(clamp((prog()-0.62)/0.38,0,1));
+    if(nxt<0) return {d:depth(D.IE[k]),a:1-u};
+    return {d:lerp(depth(D.IE[k]),depth(D.IE[nxt]),u),a:1};
+  }
+  const k=firstRemaining(s,view()); if(k<0) return {d:depth(D.IE[order.findLastIndex(o=>o.shell===s)]),a:0};
+  return {d:depth(D.IE[k]),a:1};
+}
+
+/* ---------- Zeichnen ---------- */
+function frame(dt){
+  T+=dt; if(anim){anim.t+=dt; if(anim.t>=ANIMDUR){removed=anim.k+1;anim=null;updateUI();}}
+  const c=setup(); c.clearRect(0,0,W,H);
+  // Trennlinien und Titel
+  c.strokeStyle="#e6e9f0";c.lineWidth=1.5;
+  [[372],[672]].forEach(([x])=>{c.beginPath();c.moveTo(x,14);c.lineTo(x,H-14);c.stroke();});
+  c.fillStyle=C.ink;c.font="700 18px system-ui,sans-serif";c.textAlign="left";c.textBaseline="alphabetic";
+  c.fillText("Schalenmodell",20,30); c.fillText("Energiestufenmodell",392,30); c.fillText("Ionisierungsenergien",692,30);
+  drawShells(c); drawLevels(c); drawChart(c);
+}
+function electron(c,x,y,col,al,r){
+  r=r||7.5; c.globalAlpha=al;
+  c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle="#ffd23f";c.fill();
+  c.lineWidth=2.6;c.strokeStyle=col;c.stroke();
+  c.fillStyle="#5a4200";c.font="700 9px system-ui,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("−",x,y+.5);
+  c.globalAlpha=1;
+}
+/* Schalenmodell */
+function drawShells(c){
+  c.save();c.beginPath();c.rect(0,40,370,H-40);c.clip();
+  const cx=186, cy=300, R=D.shells.length===2?[62,112]:[52,98,144];
+  for(let s=0;s<D.shells.length;s++){
+    const left=D.shells[s]-order.filter((o,k)=>o.shell===s&&k<view()).length;
+    const empty=left===0&&!(anim&&order[anim.k].shell===s);
+    c.setLineDash(empty?[4,5]:[]);c.strokeStyle=empty?"#d3d8e2":((colored||evalOn)?SHELLCOL[s]+"88":"#b9c0cc");c.lineWidth=empty?1.2:2;
+    c.beginPath();c.arc(cx,cy,R[s],0,Math.PI*2);c.stroke();c.setLineDash([]);
+    c.fillStyle=empty?"#c3c9d4":((colored||evalOn)?SHELLCOL[s]:C.muted);c.font="700 13px system-ui,sans-serif";c.textAlign="center";c.textBaseline="middle";
+    c.fillText(SHELLNAME[s]+(evalOn?": "+D.shells[s]+" e⁻":""),cx+R[s]*Math.cos(-2.2)-(evalOn?14:0),cy+R[s]*Math.sin(-2.2)-11);
+  }
+  // Kern
+  const g=c.createRadialGradient(cx-6,cy-6,3,cx,cy,22);g.addColorStop(0,"#5a6380");g.addColorStop(1,"#232a3c");
+  c.beginPath();c.arc(cx,cy,22,0,Math.PI*2);c.fillStyle=g;c.fill();
+  c.fillStyle="#fff";c.font="700 15px system-ui,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(D.Z+"+",cx,cy+1);
+  // Elektronen
+  order.forEach((o,k)=>{
+    if(k<view()) return;
+    const n=D.shells[o.shell], rot=T*0.12*(o.shell%2?-1:1);
+    const ang=o.slot/n*Math.PI*2+rot+(o.shell===2?0.3:0);
+    let r=R[o.shell], al=1;
+    if(anim&&!evalOn&&anim.k===k){const u=clamp(prog()/0.62,0,1); r+=ease(u)*240; al=1-clamp((u-0.55)/0.45,0,1);}
+    electron(c,cx+Math.cos(ang)*r,cy+Math.sin(ang)*r,shellCol(o.shell),al);
+  });
+  // Teilchenangabe
+  const nE=evalOn?D.Z:D.Z-removed-(anim&&prog()>0.5?1:0), q=D.Z-nE;
+  const sym=el+sup(q);
+  c.textAlign="center";c.textBaseline="alphabetic";
+  c.fillStyle=C.ink;c.font="700 19px system-ui,sans-serif";
+  c.fillText(q===0?`${D.name}-Atom (${el})`:(nE===0?`nur noch der Atomkern (${sym})`:`${D.name}-Ion (${sym})`),cx,510);
+  c.fillStyle=C.muted;c.font="15px system-ui,sans-serif";
+  c.fillText(`${D.Z} Protonen · ${nE} Elektronen`,cx,535);
+  c.fillText(q===0?(evalOn?"Elektronenverteilung: "+D.shells.join(" – "):"→ ungeladen"):`→ Ladung ${q}+`,cx,557);
+  c.restore();
+}
+/* Energiestufenmodell */
+function drawLevels(c){
+  const x0=472,x1=652, xc=(x0+x1)/2;
+  // Ionisierungsgrenze
+  c.strokeStyle=C.ink;c.lineWidth=2;c.setLineDash([8,5]);c.beginPath();c.moveTo(392,LIMIT);c.lineTo(ori==="down"?1188:668,LIMIT);c.stroke();c.setLineDash([]);
+  c.fillStyle=C.ink;c.font="600 13px system-ui,sans-serif";c.textAlign="left";c.textBaseline="bottom";
+  c.fillText("Ionisierungsgrenze: Elektron ist abgetrennt",392,LIMIT-5);
+  arrow(c,404,H-20,404,LIMIT+18,"#aab2c3",2,9);
+  c.save();c.translate(394,(H+LIMIT)/2+40);c.rotate(-Math.PI/2);c.fillStyle=C.muted;c.font="12.5px system-ui,sans-serif";c.textAlign="center";c.fillText("Energie",0,0);c.restore();
+  for(let s=0;s<D.shells.length;s++){
+    const L=levelDepth(s), y=LIMIT+L.d;
+    if(L.a>0.01){
+      c.globalAlpha=L.a;
+      c.strokeStyle=shellCol(s);c.lineWidth=4;c.lineCap="round";c.beginPath();c.moveTo(x0,y);c.lineTo(x1,y);c.stroke();
+      c.fillStyle=shellCol(s);c.font="700 13px system-ui,sans-serif";c.textAlign="right";c.textBaseline="middle";
+      c.fillText((s+1)+". Stufe",x0-8,y);
+      if(ori==="down"){c.setLineDash([2,5]);c.lineWidth=1;c.strokeStyle=shellCol(s);c.globalAlpha=L.a*0.6;c.beginPath();c.moveTo(x1+6,y);c.lineTo(1188,y);c.stroke();c.setLineDash([]);}
+      c.globalAlpha=1;
+    }
+  }
+  // Elektronen auf den Stufen
+  order.forEach((o,k)=>{
+    if(k<view()) return;
+    const n=D.shells[o.shell], L=levelDepth(o.shell);
+    let x=xc+(o.slot-(n-1)/2)*22, y=LIMIT+L.d-10, al=1;
+    if(anim&&!evalOn&&anim.k===k){
+      y=LIMIT+depth(D.IE[k])-10;
+      const u=ease(clamp(prog()/0.62,0,1)), yT=LIMIT-38;
+      // Energiepfeil
+      const ya=LIMIT+depth(D.IE[k]);
+      const ga=clamp(prog()/0.35,0,1), fade=1-clamp((prog()-0.8)/0.2,0,1);
+      c.globalAlpha=fade; arrow(c,x1+24,ya,x1+24,lerp(ya,LIMIT,ga),"#d6402b",4,12);
+      if(ga>0.5){c.fillStyle="#d6402b";c.font="700 13px system-ui,sans-serif";c.textAlign="left";c.textBaseline="middle";
+        c.save();c.translate(x1+12,(ya+LIMIT)/2);c.rotate(-Math.PI/2);c.textAlign="center";c.fillText("+"+fmt(D.IE[k])+" kJ/mol",0,0);c.restore();}
+      c.globalAlpha=1;
+      y=lerp(y,yT,u); al=1-clamp((prog()-0.55)/0.25,0,1);
+    } else if(L.a<1) al=L.a;
+    electron(c,x,y,shellCol(o.shell),al,7);
+  });
+}
+/* Diagramm */
+function drawChart(c){
+  const Z=D.Z, xs=700, xe=1150, slot=(xe-xs)/Z, bw=Math.min(32,slot*0.72);
+  const top= ori==="down" ? LIMIT : BASE;
+  const sgn= ori==="down" ? 1 : -1;
+  // Gitterlinien
+  const grid= scale==="log" ? [1000,10000,100000] : [50000,100000,150000,200000];
+  c.font="11.5px system-ui,sans-serif";c.textAlign="right";c.textBaseline="middle";
+  for(const g of grid){const y=top+sgn*depth(g); c.strokeStyle="#e3e6ee";c.lineWidth=1;c.beginPath();c.moveTo(xs-6,y);c.lineTo(xe+6,y);c.stroke();
+    c.fillStyle=C.muted;c.textAlign="left";c.fillText(fmt(g),xe+9,y);}
+  c.fillStyle=C.muted;c.textAlign="left";c.font="11px system-ui,sans-serif";
+  c.fillText("kJ/mol",xe+9,top+sgn*(scale==="log"?depth(1000)-18:depth(50000)-16));
+  if(ori==="up"){c.strokeStyle=C.ink;c.lineWidth=1.5;c.beginPath();c.moveTo(xs-6,BASE);c.lineTo(xe+6,BASE);c.stroke();}
+  c.fillStyle=C.muted;c.font="12px system-ui,sans-serif";c.textAlign="center";c.textBaseline="alphabetic";
+  c.textAlign="right";c.fillText(scale==="log"?"log. Skala: jede Linie = ×10":"lineare Skala: kleine Werte kaum sichtbar – darum meist logarithmisch",1188,28);
+  // Balken
+  for(let k=0;k<Z;k++){
+    const x=xs+slot*k+(slot-bw)/2, xm=x+bw/2;
+    c.fillStyle=k<removed||(anim&&anim.k===k)?C.ink:"#b9c0cc";c.font="700 12.5px system-ui,sans-serif";c.textAlign="center";
+    c.textBaseline="middle";
+    c.fillText((k+1)+".", xm, ori==="down"?LIMIT-14:BASE+12);
+    let f=0; if(k<removed) f=1; else if(anim&&anim.k===k) f=ease(clamp((prog()-0.12)/0.55,0,1));
+    if(f<=0) continue;
+    const d=depth(D.IE[k])*f, col=shellCol(order[k].shell);
+    c.fillStyle=col; c.beginPath();
+    if(ori==="down") c.roundRect(x,LIMIT,bw,Math.max(d,1),[0,0,5,5]); else c.roundRect(x,BASE-Math.max(d,1),bw,Math.max(d,1),[5,5,0,0]);
+    c.fill();
+    if(f>0.9){
+      const txt=fmt(D.IE[k]); c.font="700 12px system-ui,sans-serif"; const tw=c.measureText(txt).width;
+      c.save();
+      const inside=d>tw+12;
+      const yEnd= ori==="down"? LIMIT+d : BASE-d;
+      const cy0 = inside ? (ori==="down"? yEnd-6-tw/2 : yEnd+6+tw/2) : (ori==="down"? yEnd+6+tw/2 : yEnd-6-tw/2);
+      c.translate(xm,cy0);c.rotate(-Math.PI/2);c.fillStyle=inside?"#fff":C.ink;c.textAlign="center";c.textBaseline="middle";c.fillText(txt,0,0);c.restore();
+    }
+  }
+  // Sprünge markieren
+  for(let k=1;k<Math.min(removed,Z);k++){
+    if(order[k].shell!==order[k-1].shell){
+      const x=xs+slot*k, r=D.IE[k]/D.IE[k-1];
+      const y= ori==="down"? LIMIT+depth(D.IE[k])+ (k===Z-1?0:0) : BASE-depth(D.IE[k]);
+      c.fillStyle="#d6402b";c.font="800 13px system-ui,sans-serif";c.textAlign="center";c.textBaseline="middle";
+      const yy= ori==="down"? Math.min(y+22,H-28) : Math.max(y-16,60);
+      c.fillText("Sprung ×"+r.toLocaleString("de-DE",{maximumFractionDigits:1}),x,yy);
+    }
+  }
+  // Auswertung: Gruppen
+  if(evalOn){
+    let k=0;
+    while(k<Z){
+      const s=order[k].shell; let e=k; while(e+1<Z&&order[e+1].shell===s) e++;
+      const xa=xs+slot*k+3, xb=xs+slot*(e+1)-3, n=e-k+1, col=SHELLCOL[s];
+      const yb=60;
+      c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.moveTo(xa,yb+8);c.lineTo(xa,yb);c.lineTo(xb,yb);c.lineTo(xb,yb+8);c.stroke();
+      c.fillStyle=col;c.font="700 13px system-ui,sans-serif";c.textAlign="center";c.textBaseline="bottom";
+      const lab= n===1? "1 e⁻" : n+" e⁻";
+      c.fillText((xb-xa>70? lab+" · "+(s+1)+". Stufe ("+SHELLNAME[s]+")" : lab),(xa+xb)/2,yb-3);
+      k=e+1;
+    }
+  }
+}
+
+/* ---------- Texte ---------- */
+const $=id=>document.getElementById(id);
+function ratioTxt(r){return r.toLocaleString("de-DE",{maximumFractionDigits:1});}
+function updateUI(){
+  const n=removed, Z=D.Z;
+  const q=n, sym=el+sup(q);
+  $("status").textContent = n===0? `${D.name}: ${Z} Elektronen` : (n===Z? `alle ${Z} Elektronen entfernt` : `${n} von ${Z} Elektronen entfernt → ${sym}`);
+  let title="", html="";
+  if(evalOn){
+    const groups=[]; let k=0; while(k<Z){const s=order[k].shell;let e=k;while(e+1<Z&&order[e+1].shell===s)e++;groups.push({s,n:e-k+1});k=e+1;}
+    const inner=[...groups].reverse().map(g=>g.n).join(" – ");
+    title="Auswertung: Aus Energiestufen werden Schalen";
+    html=`<p>Die Ionisierungsenergien bilden <b>${groups.length} Gruppen</b>: ${groups.map(g=>`<b style="color:${SHELLCOL[g.s]}">${g.n} Elektron${g.n>1?"en":""}</b>`).join(" | ")}. Innerhalb einer Gruppe steigen die Werte nur allmählich, zwischen den Gruppen gibt es große Sprünge.</p>
+      <p>→ Die Elektronen befinden sich auf <b>${groups.length} Energiestufen</b>. Jede Energiestufe entspricht einer <b>Schale</b> im Schalenmodell: Je niedriger die Energiestufe, desto näher liegt die Schale am Kern und desto mehr Energie braucht man, um ein Elektron daraus zu entfernen.</p>
+      <div class="merke"><b>Merke:</b> ${D.name} hat die Elektronenverteilung <b>${inner}</b> (von innen nach außen). Die äußerste Schale ist die höchste Energiestufe: ${groups[0].n===1?"Ihr Außenelektron lässt":"Ihre "+groups[0].n+" Außenelektronen lassen"} sich am leichtesten abgeben.</div>`;
+  } else if(n===0){
+    title="Elektronen nacheinander entfernen";
+    html=`<p>${D.name} hat ${Z} Elektronen. Wir entfernen sie nacheinander – immer das Elektron, das sich am leichtesten entfernen lässt. Die Energie, die man dafür braucht, heißt <b>Ionisierungsenergie</b>.</p>
+      <p>Beobachte, wie viel Energie jedes weitere Elektron braucht. Klicke auf „Elektron entfernen“.</p>`;
+  } else {
+    const k=n-1, ie=D.IE[k];
+    title=`${n}. Ionisierungsenergie: ${fmt(ie)} kJ/mol`;
+    if(k===0){
+      html=`<p>Das erste Elektron lässt sich ${ie<600?"sehr ":""}leicht entfernen. Aus dem ${D.name}-Atom wird das Ion <b>${el}⁺</b>.</p>`;
+    } else {
+      const r=ie/D.IE[k-1];
+      if(order[k].shell!==order[k-1].shell){
+        html=`<p><b style="color:#d6402b">Großer Sprung!</b> Das ${n}. Elektron braucht etwa <b>${ratioTxt(r)}-mal</b> so viel Energie wie das vorherige. Es muss von einer <b>niedrigeren Energiestufe</b> kommen – im Schalenmodell aus einer Schale, die <b>näher am Kern</b> liegt und deshalb viel stärker angezogen wird.</p>`;
+      } else {
+        html= r<1.8
+          ? `<p>Die Energie steigt nur etwas an (etwa ×${ratioTxt(r)}). Das Elektron stammt von <b>derselben Energiestufe</b> wie das vorherige. Dass es trotzdem etwas mehr wird, liegt daran, dass das Ion immer stärker positiv geladen ist: Der Kern hält die übrigen Elektronen fester.</p>`
+          : `<p>Die Energie steigt an (etwa ×${ratioTxt(r)}), weil das Ion schon stärker positiv geladen ist und der Kern die übrigen Elektronen fester hält. Das Elektron stammt aber noch von <b>derselben Energiestufe</b> – der wirklich große Sprung kommt erst, wenn eine niedrigere Stufe an der Reihe ist.</p>`;
+      }
+    }
+    if(n===Z) html+=`<p>Jetzt ist nur noch der Atomkern übrig. <b>Wo liegen die großen Sprünge im Diagramm?</b> Klicke auf „Auswertung zeigen“.</p>`;
+  }
+  $("title").textContent=title; $("text").innerHTML=html;
+  $("remove").disabled = n>=Z || !!anim;
+  $("undo").disabled = n===0 || !!anim;
+  $("eval").disabled = n<Z || evalOn;
+  $("auto").disabled = n>=Z;
+  $("leg").innerHTML = D.shells.map((_,s)=>`<span><i style="background:${(colored||evalOn)?SHELLCOL[s]:C.grey}"></i>${s+1}. Energiestufe = ${SHELLNAME[s]}-Schale</span>`).reverse().join("")
+    + `<span>Stufen-Abstände aus Messwerten (vereinfacht)</span>`;
+}
+function removeOne(){ if(anim||removed>=D.Z) return; anim={k:removed,t:0}; updateUI(); }
+function stopAuto(){ if(autoTimer){clearInterval(autoTimer);autoTimer=null;$("auto").textContent="▶▶ alle";} }
+$("remove").onclick=()=>{stopAuto();removeOne();};
+$("undo").onclick=()=>{stopAuto(); if(!anim&&removed>0){removed--;evalOn=false;updateUI();}};
+$("auto").onclick=()=>{
+  if(autoTimer){stopAuto();return;}
+  $("auto").textContent="⏸ anhalten"; removeOne();
+  autoTimer=setInterval(()=>{ if(removed>=D.Z&&!anim){stopAuto();updateUI();return;} if(!anim) removeOne(); },ANIMDUR*1000+350);
+};
+$("eval").onclick=()=>{evalOn=true;updateUI();};
+$("reset").onclick=()=>build();
+document.addEventListener("keydown",e=>{ if(e.key==="ArrowRight") $("remove").click(); if(e.key==="ArrowLeft") $("undo").click(); });
+function seg(id,fn){document.querySelectorAll("#"+id+" button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#"+id+" button").forEach(x=>x.classList.toggle("on",x===b));fn(b.dataset.v);});}
+seg("elSeg",v=>{el=v;build();});
+seg("colSeg",v=>{colored=v==="1";updateUI();});
+seg("oriSeg",v=>{ori=v;});
+seg("scSeg",v=>{scale=v;});
+$("fs").onclick=()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); };
+
+build();
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;frame(dt);requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

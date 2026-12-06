@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einstellung des chemischen Gleichgewichts: Estersynthese und Esterhydrolyse</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1c2333;--muted:#5d6678;--line:#dfe3ec;--accent:#1c2333;
+  --S:#e07b00;--A:#14915f;--E:#7a3fc2;--W:#2b8fd6}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow:hidden}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 16px;background:var(--card);border-bottom:1px solid var(--line);height:auto}
+header h1{font-size:18px;margin:0}
+header h1 span{color:var(--muted);font-weight:500}
+.opts{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;padding:6px 10px;font-size:13.5px;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--accent);color:#fff}
+.lbl{font-size:12.5px;color:var(--muted);margin-right:3px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:14px;font-weight:600}
+.btn.go{background:#14915f;color:#fff;border-color:#14915f}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:10px;padding:10px;height:calc(100vh - var(--hh,54px))}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;min-height:0}
+.grow{flex:1 1 0}
+.cv{position:relative;flex:1 1 0;min-height:0}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%}
+.eqn{font-size:17px;font-weight:700;text-align:center;margin-bottom:6px;line-height:1.3}
+.eqn .S{color:var(--S)}.eqn .A{color:var(--A)}.eqn .E{color:var(--E)}.eqn .W{color:var(--W)}
+.eqn small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+h3{margin:0 0 4px;font-size:14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h3 span{font-size:12px;color:var(--muted);font-weight:500}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:4px;align-items:center}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;margin-right:4px;opacity:.85}
+.leg i.l{width:18px;height:4px;border-radius:2px;opacity:1}
+.mwg{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}
+.mwgf{display:flex;align-items:center;gap:8px;font-size:16px}
+.frac{display:inline-flex;flex-direction:column;align-items:center}
+.frac .num,.frac .den{padding:1px 5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.frac .bar{height:2px;background:var(--ink);align-self:stretch}
+.qv{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:#f4f6fa;border-radius:8px;padding:4px 8px;font-size:12.5px;color:var(--muted)}
+.chip b{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+.info{font-size:14.5px;line-height:1.45;padding:8px 10px;border-radius:10px;background:#f7f8fb;border-left:5px solid var(--line)}
+.info.run{border-color:#e07b00;background:#fff6e8}.info.eq{border-color:#14915f;background:#eaf7f1}
+.mark{font-size:12.5px;color:var(--muted);margin-top:4px}
+.mark b{color:#c2185b}
+.lp-back{color:#5d6678;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;padding:4px 12px 4px 0;border-right:1px solid #dfe3ec;align-self:center}.lp-back:hover{color:#1c2333}.lp-back:focus-visible{outline:3px solid #2456c8;outline-offset:2px;border-radius:4px}
+</style>
+</head>
+<body>
+<header id="hdr">
+  <a class="lp-back" href="../index.html">‹ Übersicht</a>
+  <h1>Einstellung des Gleichgewichts <span>· Estersynthese und Esterhydrolyse</span></h1>
+  <div class="opts">
+    <span><span class="lbl">Start:</span><span class="seg" id="modeSeg">
+      <button data-v="syn" class="on">Säure + Alkohol</button><button data-v="hyd">Ester + Wasser</button><button data-v="cmp">beide im Vergleich</button><button data-v="exc">Alkohol-Überschuss</button></span></span>
+    <span><span class="lbl">Katalysator (H₂SO₄):</span><span class="seg" id="catSeg"><button data-v="1" class="on">mit</button><button data-v="0">ohne</button></span></span>
+    <button class="btn go" id="play">▶ Start</button>
+    <button class="btn" id="reset">↺ Neu</button>
+    <label class="lbl">Tempo <input type="range" id="speed" min="0.3" max="3" step="0.1" value="1" style="width:90px;vertical-align:middle"></label>
+    <button class="btn" id="fs">⛶</button>
+  </div>
+</header>
+<main>
+  <div class="col">
+    <section class="panel grow">
+      <div class="eqn"><span class="S">CH₃COOH</span> + <span class="A">C₂H₅OH</span> &nbsp;⇌&nbsp; <span class="E">CH₃COOC₂H₅</span> + <span class="W">H₂O</span>
+        <small>Essigsäure + Ethanol ⇌ Essigsäureethylester + Wasser &nbsp;·&nbsp; → Estersynthese &nbsp; ← Esterhydrolyse</small></div>
+      <div class="cv"><canvas id="sim"></canvas></div>
+      <div class="leg">
+        <span><i style="background:var(--S)"></i>Essigsäure</span><span><i style="background:var(--A)"></i>Ethanol</span>
+        <span><i style="background:var(--E)"></i>Ester</span><span><i style="background:var(--W)"></i>Wasser</span>
+        <span>● C &nbsp;<span style="color:#d8342b">●</span> O &nbsp;○ H (H an C nicht gezeichnet)</span>
+      </div>
+      <div class="mark" id="mark"></div>
+    </section>
+    <section class="panel">
+      <div class="mwg">
+        <div class="mwgf"><span>Q =</span><span class="frac"><span class="num">n(Ester) · n(Wasser)</span><span class="bar"></span><span class="den">n(Säure) · n(Alkohol)</span></span>
+          <span>=</span><span class="frac"><span class="num" id="qNum"></span><span class="bar"></span><span class="den" id="qDen"></span></span><span>=</span><span class="qv" id="qVal"></span></div>
+        <div class="chips"><div class="chip">K<sub>c</sub><br><b>4</b></div><div class="chip">Ausbeute Ester<br><b id="yield"></b></div></div>
+      </div>
+      <div class="leg" style="margin-top:2px">Stoffmengen in mol. Weil auf beiden Seiten gleich viele Teilchen stehen, kürzt sich das Volumen – man darf mit n statt c rechnen.</div>
+    </section>
+  </div>
+  <div class="col">
+    <section class="panel grow" style="flex-grow:1.25">
+      <h3>Stoffmengen-Zeit-Diagramm <span id="ctLeg"></span></h3>
+      <div class="cv"><canvas id="ct"></canvas></div>
+    </section>
+    <section class="panel grow">
+      <h3>Geschwindigkeits-Zeit-Diagramm <span>Reaktionsgeschwindigkeit der Hin- und Rückreaktion</span></h3>
+      <div class="cv"><canvas id="vt"></canvas></div>
+    </section>
+    <div class="info" id="info"></div>
+  </div>
+</main>
+<script>
+(()=>{"use strict";
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, TAU=Math.PI*2, rnd=(a,b)=>a+Math.random()*(b-a);
+const fmt=(v,d)=>v.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const $=id=>document.getElementById(id);
+const COL={S:"#e07b00",A:"#14915f",E:"#7a3fc2",W:"#2b8fd6"};
+function fitHeader(){document.documentElement.style.setProperty("--hh",$("hdr").offsetHeight+"px");}
+window.addEventListener("resize",fitHeader); fitHeader();
+function setup(cv){const dpr=Math.max(1,devicePixelRatio||1),r=cv.getBoundingClientRect(),w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;} const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return [c,r.width,r.height];}
+
+/* ---------------- Modell ----------------
+   v_hin = k1·n(S)·n(A),  v_rück = k2·n(E)·n(W),  Kc = k1/k2 = 4                    */
+const KC=4, K2=0.08, PS=24; // PS: Teilchen pro mol
+let mode="syn", cat=true, running=false, speed=1, simT=0, systems=[], span=40;
+const PRESETS={syn:{S:1,A:1,E:0,W:0,label:"Start: Säure + Alkohol"},hyd:{S:0,A:0,E:1,W:1,label:"Start: Ester + Wasser"},exc:{S:1,A:2,E:0,W:0,label:"Start: Säure + 2 × Alkohol"}};
+const kf=()=>cat?1:0.25;
+function makeSystem(key){
+  const p=PRESETS[key]; const s={key,label:p.label,n:{S:p.S,A:p.A,E:p.E,W:p.W},P:[],fx:[],hist:[],accF:0,accB:0,eqT:null,marked:null,markLog:[]};
+  for(const t of ["S","A","E","W"]) for(let i=0;i<Math.round(p[t]*PS);i++) mkP(s,t,rnd(.04,.96),rnd(.06,.94));
+  const cand=s.P.filter(q=>q.type==="S"||q.type==="E"); if(cand.length){const m=cand[Math.floor(cand.length/2)]; m.mark=true; s.markLog=[m.type];}
+  s.hist.push({t:0,...s.n,vF:vF(s),vB:vB(s)});
+  return s;
+}
+function mkP(s,type,x,y,vx,vy){const p={type,x,y,vx:vx==null?rnd(-.05,.05):vx,vy:vy==null?rnd(-.05,.05):vy,ang:rnd(0,TAU),va:rnd(-1.5,1.5),st:"free",t:0};s.P.push(p);return p;}
+const vF=s=>KC*K2*kf()*s.n.S*s.n.A, vB=s=>K2*kf()*s.n.E*s.n.W;
+const Q=s=>(s.n.S*s.n.A)>1e-9?(s.n.E*s.n.W)/(s.n.S*s.n.A):Infinity;
+function reset(){
+  simT=0; span=cat?40:120; running=false; $("play").textContent="▶ Start";
+  systems = mode==="cmp"? [makeSystem("syn"),makeSystem("hyd")] : [makeSystem(mode)];
+  setInfo(); updateLegend();
+}
+function bindPair(s,a,b,dir){a.st=b.st="bind";a.partner=b;b.partner=a;a.lead=true;a.dir=dir;a.t=b.t=0;}
+function pickPair(s,t1,t2){
+  const A=s.P.filter(p=>p.type===t1&&p.st==="free"), B=s.P.filter(p=>p.type===t2&&p.st==="free"); if(!A.length||!B.length) return false;
+  const a=A[Math.floor(Math.random()*A.length)]; let b=null,bd=9; for(const q of B){const d=Math.hypot(q.x-a.x,q.y-a.y); if(d<bd){bd=d;b=q;}}
+  bindPair(s,a,b,t1==="S"?"f":"b"); return true;
+}
+function stepSystem(s,dt){
+  const k=kf(); const n=s.n; const steps=Math.ceil(dt/0.01);
+  for(let i=0;i<steps;i++){const h=dt/steps, r=KC*K2*k*n.S*n.A-K2*k*n.E*n.W; let d=r*h; d=clamp(d,-Math.min(n.E,n.W),Math.min(n.S,n.A)); n.S-=d;n.A-=d;n.E+=d;n.W+=d;}
+  // sichtbare Ereignisse in beide Richtungen
+  s.accF+=vF(s)*PS*dt; s.accB+=vB(s)*PS*dt;
+  const desE=n.E*PS;
+  const pend=d=>s.P.filter(p=>p.st==="bind"&&p.lead&&p.dir===d).length;
+  const eff=()=>s.P.filter(p=>p.type==="E"&&p.st==="free").length+pend("f")-pend("b");
+  while(s.accF>=1){s.accF--; if(eff()-desE<0.6) pickPair(s,"S","A");}
+  while(s.accB>=1){s.accB--; if(desE-eff()<0.6) pickPair(s,"E","W");}
+  let g=0; while(eff()<desE-1.2&&g++<20){if(!pickPair(s,"S","A"))break;}
+  g=0; while(eff()>desE+1.2&&g++<20){if(!pickPair(s,"E","W"))break;}
+  if(s.eqT===null && Math.abs(Q(s)-KC)/KC<0.015) s.eqT=simT;
+}
+function stepParticles(s,dt){
+  for(const p of s.P){
+    if(p.st==="dead") continue;
+    if(p.st==="bind"){const q=p.partner,mx=(p.x+q.x)/2,my=(p.y+q.y)/2;p.x=lerp(p.x,mx,Math.min(1,dt*6));p.y=lerp(p.y,my,Math.min(1,dt*6));p.t+=dt;
+      if(p.lead&&p.t>0.45){p.st=q.st="dead"; const ang=rnd(0,TAU),c=Math.cos(ang),sn=Math.sin(ang),v=0.09;
+        let u,w; if(p.dir==="f"){u=mkP(s,"E",mx-c*.02,my-sn*.02,-c*v,-sn*v); w=mkP(s,"W",mx+c*.02,my+sn*.02,c*v,sn*v);}
+        else {u=mkP(s,"S",mx-c*.02,my-sn*.02,-c*v,-sn*v); w=mkP(s,"A",mx+c*.02,my+sn*.02,c*v,sn*v);}
+        const src=[p,q].find(o=>o.type==="S"||o.type==="E");
+        if(src&&src.mark){u.mark=true; s.markLog.push(u.type); if(s.markLog.length>14)s.markLog.shift(); s.markCount=(s.markCount||0)+1;}
+        s.fx.push({x:mx,y:my,t:0,k:p.dir});} continue;}
+    p.vx+=rnd(-1,1)*.35*dt; p.vy+=rnd(-1,1)*.35*dt; const sp=Math.hypot(p.vx,p.vy),mx=0.11; if(sp>mx){p.vx*=mx/sp;p.vy*=mx/sp;}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;p.ang+=p.va*dt;
+    if(p.x<.04){p.x=.04;p.vx=Math.abs(p.vx);} if(p.x>.96){p.x=.96;p.vx=-Math.abs(p.vx);}
+    if(p.y<.06){p.y=.06;p.vy=Math.abs(p.vy);} if(p.y>.94){p.y=.94;p.vy=-Math.abs(p.vy);}
+  }
+  s.P=s.P.filter(p=>p.st!=="dead"); s.fx.forEach(f=>f.t+=dt); s.fx=s.fx.filter(f=>f.t<0.8);
+}
+
+/* ---------------- Moleküle zeichnen ---------------- */
+const SPR={
+  S:{a:[["C",-15,0],["C",0,0],["O",7,-11],["O",9,9],["H",18,12]],b:[[0,1],[1,2,2],[1,3],[3,4]],halo:22},
+  A:{a:[["C",-14,3],["C",-1,-3],["O",11,3],["H",19,-1]],b:[[0,1],[1,2],[2,3]],halo:20},
+  E:{a:[["C",-26,0],["C",-12,0],["O",-6,-11],["O",0,7],["C",13,3],["C",26,-3]],b:[[0,1],[1,2,2],[1,3],[3,4],[4,5]],halo:31},
+  W:{a:[["O",0,0],["H",-8,5],["H",8,5]],b:[[0,1],[0,2]],halo:13}
+};
+const AC={C:"#3d4350",O:"#d8342b",H:"#f2f4f8"}, AR={C:5.2,O:5.2,H:3.3};
+function drawMol(c,type,x,y,ang,s,mark){
+  const sp=SPR[type], ca=Math.cos(ang), sa=Math.sin(ang), pts=sp.a.map(([e,u,v])=>[e,x+(u*ca-v*sa)*s,y+(u*sa+v*ca)*s]);
+  c.globalAlpha=.28;c.fillStyle=COL[type];c.beginPath();c.arc(x,y,sp.halo*s,0,TAU);c.fill();c.globalAlpha=1;
+  if(mark){c.strokeStyle="#c2185b";c.lineWidth=3;c.setLineDash([4,3]);c.beginPath();c.arc(x,y,sp.halo*s+4,0,TAU);c.stroke();c.setLineDash([]);}
+  c.strokeStyle="#4a5266";c.lineCap="round";
+  for(const b of sp.b){const p=pts[b[0]],q=pts[b[1]]; c.lineWidth=1.8*s;
+    if(b[2]){const dx=q[1]-p[1],dy=q[2]-p[2],L=Math.hypot(dx,dy)||1,nx=-dy/L*1.8*s,ny=dx/L*1.8*s;
+      c.beginPath();c.moveTo(p[1]+nx,p[2]+ny);c.lineTo(q[1]+nx,q[2]+ny);c.moveTo(p[1]-nx,p[2]-ny);c.lineTo(q[1]-nx,q[2]-ny);c.stroke();}
+    else {c.beginPath();c.moveTo(p[1],p[2]);c.lineTo(q[1],q[2]);c.stroke();}}
+  for(const [e,px,py] of pts){c.beginPath();c.arc(px,py,AR[e]*s,0,TAU);c.fillStyle=AC[e];c.fill();c.lineWidth=.8;c.strokeStyle="rgba(0,0,0,.35)";c.stroke();}
+}
+function drawSim(){
+  const [c,W,H]=setup($("sim")); c.clearRect(0,0,W,H);
+  const n=systems.length, gap=8, bh=(H-gap*(n-1))/n;
+  systems.forEach((s,i)=>{
+    const y0=i*(bh+gap); c.save(); c.beginPath();c.roundRect(0,y0,W,bh,10);c.clip();
+    c.fillStyle="#fbfcfe";c.fillRect(0,y0,W,bh);
+    const sc=clamp(Math.min(W,bh*1.3)/560,0.55,1.15);
+    const X=x=>x*W, Y=y=>y0+y*bh;
+    for(const p of s.P) drawMol(c,p.type,X(p.x),Y(p.y),p.ang,sc,p.mark);
+    for(const f of s.fx){const r=(8+f.t*36)*sc, al=1-f.t/0.8; c.globalAlpha=al;c.strokeStyle=f.k==="f"?COL.E:COL.S;c.lineWidth=3;c.beginPath();c.arc(X(f.x),Y(f.y),r,0,TAU);c.stroke();c.globalAlpha=1;}
+    c.restore();
+    c.strokeStyle="#dfe3ec";c.lineWidth=1.5;c.beginPath();c.roundRect(0,y0,W,bh,10);c.stroke();
+    // Kopfzeile mit Teilchenzahlen
+    const cnt=t=>s.P.filter(p=>p.type===t).length;
+    c.fillStyle="rgba(255,255,255,.9)";c.fillRect(6,y0+6,Math.min(W-12,430),22);
+    c.font="600 12.5px system-ui,sans-serif";c.textBaseline="middle";c.textAlign="left";
+    let xx=12; c.fillStyle="#1c2333";c.fillText(s.label+(n>1?(i===0?" (durchgezogen)":" (gestrichelt)"):""),xx,y0+17); xx+=c.measureText(s.label+(n>1?(i===0?" (durchgezogen)":" (gestrichelt)"):"")).width+12;
+    for(const t of ["S","A","E","W"]){c.fillStyle=COL[t];c.fillText(cnt(t)+"",xx,y0+17);xx+=24;}
+  });
+}
+/* ---------------- Diagramme ---------------- */
+function axes(c,W,H,L,R,T,B,ymax,ystep,ylab,yfmt){
+  c.strokeStyle="#e6e9f0";c.lineWidth=1;c.fillStyle="#5d6678";c.font="11px system-ui,sans-serif";c.textAlign="right";c.textBaseline="middle";
+  for(let v=0;v<=ymax+1e-9;v+=ystep){const y=T+(1-v/ymax)*(H-T-B);c.beginPath();c.moveTo(L,y);c.lineTo(W-R,y);c.stroke();c.fillText(yfmt(v),L-5,y);}
+  c.textAlign="center";c.textBaseline="alphabetic";
+  const tstep=span<=40?5:(span<=80?10:20);
+  for(let t=0;t<=span;t+=tstep){const x=L+t/span*(W-L-R);c.fillText(t,x,H-B+14);}
+  c.textAlign="right";c.fillText("Zeit (stark verkürzt) →",W-R,H-3);
+  c.save();c.translate(11,(H-B+T)/2);c.rotate(-Math.PI/2);c.textAlign="center";c.fillText(ylab,0,0);c.restore();
+  c.strokeStyle="#1c2333";c.lineWidth=1.3;c.beginPath();c.moveTo(L,T);c.lineTo(L,H-B);c.lineTo(W-R,H-B);c.stroke();
+}
+function plot(c,s,key,col,dash,X,Y,w){c.strokeStyle=col;c.lineWidth=w||2.6;c.setLineDash(dash||[]);c.beginPath();s.hist.forEach((h,i)=>{const x=X(h.t),y=Y(h[key]);i?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();c.setLineDash([]);}
+function eqMark(c,s,X,T,B,H,i){ if(s.eqT===null) return; const x=X(s.eqT); c.fillStyle="rgba(20,145,95,.07)";c.fillRect(x,T,X(span)-x,H-T-B);
+  c.setLineDash([3,4]);c.strokeStyle="#14915f";c.lineWidth=1.5;c.beginPath();c.moveTo(x,T);c.lineTo(x,H-B);c.stroke();c.setLineDash([]);
+  c.fillStyle="#14915f";c.font="600 11.5px system-ui,sans-serif";c.textAlign="left";c.textBaseline="top";c.fillText("Gleichgewicht"+(systems.length>1?(i?" (gestr.)":" (durchg.)"):""),x+4,T+2+i*14);}
+function drawCT(){
+  const [c,W,H]=setup($("ct")); c.clearRect(0,0,W,H);
+  const L=44,R=12,T=8,B=30, ymax=mode==="exc"?2:1.0, X=t=>L+t/span*(W-L-R), Y=v=>T+(1-v/ymax)*(H-T-B);
+  axes(c,W,H,L,R,T,B,ymax,ymax>1?0.25:0.1,"n in mol",v=>fmt(v,ymax>1?2:1));
+  systems.forEach((s,i)=>eqMark(c,s,X,T,B,H,i));
+  const dashes=[[],[8,5]];
+  systems.forEach((s,i)=>{
+    if(systems.length>1){ plot(c,s,"S",COL.S,dashes[i],X,Y); plot(c,s,"E",COL.E,dashes[i],X,Y); }
+    else { plot(c,s,"S",COL.S,[],X,Y,3.2); plot(c,s,"A",COL.A,[7,5],X,Y,2.4); plot(c,s,"E",COL.E,[],X,Y,3.2); plot(c,s,"W",COL.W,[7,5],X,Y,2.4); }
+  });
+  // Endwerte beschriften
+  systems.forEach((s,i)=>{const h=s.hist[s.hist.length-1]; c.font="700 12px system-ui,sans-serif";c.textAlign="left";c.textBaseline="middle";
+    const keys=systems.length>1?["S","E"]:["S","A","E","W"].filter((k,j,arr)=>!(k==="A"&&Math.abs(h.A-h.S)<0.04)&&!(k==="W"&&Math.abs(h.W-h.E)<0.04));
+    keys.forEach(k=>{c.fillStyle=COL[k];c.fillText(fmt(h[k],2),Math.min(X(h.t)+5,W-R-30),Y(h[k])-(i?-10:8));});});
+}
+function drawVT(){
+  const [c,W,H]=setup($("vt")); c.clearRect(0,0,W,H);
+  const vmax=Math.max(0.1,...systems.map(s=>Math.max(s.hist[0].vF,s.hist[0].vB)))*1.1;
+  const L=44,R=12,T=8,B=30, X=t=>L+t/span*(W-L-R), Y=v=>T+(1-v/vmax)*(H-T-B);
+  const st=vmax>0.3?0.1:(vmax>0.12?0.05:0.02);
+  axes(c,W,H,L,R,T,B,vmax-(vmax%st),st,"v in mol/s",v=>fmt(v,2));
+  systems.forEach((s,i)=>eqMark(c,s,X,T,B,H,i));
+  const dashes=[[],[8,5]];
+  systems.forEach((s,i)=>{plot(c,s,"vF",COL.E,dashes[i],X,Y,3);plot(c,s,"vB",COL.S,dashes[i],X,Y,3);});
+  c.font="700 12.5px system-ui,sans-serif";c.textAlign="right";c.textBaseline="top";
+  c.fillStyle=COL.E;c.fillText("v_hin (Estersynthese)",W-R-4,T+4);c.fillStyle=COL.S;c.fillText("v_rück (Esterhydrolyse)",W-R-4,T+20);
+}
+function updateLegend(){
+  $("ctLeg").innerHTML = systems.length>1
+   ? `<b style="color:${COL.S}">— Säure</b> · <b style="color:${COL.E}">— Ester</b> · durchgezogen: Start Säure+Alkohol · gestrichelt: Start Ester+Wasser`
+   : `<b style="color:${COL.S}">— Säure</b> <b style="color:${COL.A}">- - Alkohol</b> <b style="color:${COL.E}">— Ester</b> <b style="color:${COL.W}">- - Wasser</b>`;
+}
+/* ---------------- Texte & MWG ---------------- */
+let infoKey="";
+function setInfo(){
+  const s=systems[0], key=(running?"r":"p")+(systems.every(x=>x.eqT!==null)?"e":"n")+mode+(simT===0?"0":"");
+  if(key===infoKey) return; infoKey=key; const el=$("info");
+  const allEq=systems.every(x=>x.eqT!==null);
+  if(simT===0&&!running){el.className="info";
+    el.innerHTML= mode==="syn"?"<b>Start:</b> 1 mol Essigsäure und 1 mol Ethanol – noch kein Ester. Was wird passieren? Klicke auf ▶ Start."
+     : mode==="hyd"?"<b>Start:</b> 1 mol Ester und 1 mol Wasser – noch keine Säure und kein Alkohol. Was wird passieren? Klicke auf ▶ Start."
+     : mode==="exc"?"<b>Start:</b> 1 mol Essigsäure und <b>2 mol</b> Ethanol. Wie viel Ester entsteht diesmal? Klicke auf ▶ Start."
+     : "<b>Vergleich:</b> Oben startet man mit Säure + Alkohol, unten mit Ester + Wasser – gleiche Atome, nur anders verteilt. Wo landen beide? Klicke auf ▶ Start.";
+    return;}
+  if(!allEq){el.className="info run";
+    el.innerHTML= (mode==="hyd")
+     ? "Zu Beginn läuft nur die <b>Rückreaktion</b> (Hydrolyse): v<sub>rück</sub> ist groß, v<sub>hin</sub> = 0. Sobald Säure und Alkohol entstehen, setzt auch die Hinreaktion ein. v<sub>rück</sub> sinkt, v<sub>hin</sub> steigt."
+     : "Zu Beginn läuft nur die <b>Hinreaktion</b> (Estersynthese): v<sub>hin</sub> ist groß, v<sub>rück</sub> = 0. Sobald Ester und Wasser entstehen, setzt auch die Rückreaktion ein. v<sub>hin</sub> sinkt (weniger Edukte), v<sub>rück</sub> steigt (mehr Produkte).";
+    return;}
+  el.className="info eq";
+  el.innerHTML= mode==="cmp"
+   ? "<b>Gleichgewicht von beiden Seiten erreicht:</b> In beiden Ansätzen liegen am Ende ⅓ mol Säure, ⅓ mol Alkohol, ⅔ mol Ester und ⅔ mol Wasser vor, mit Q = K<sub>c</sub> = 4. Die Gleichgewichtslage hängt nicht davon ab, von welcher Seite man startet."
+   : mode==="exc"
+   ? "<b>Gleichgewicht eingestellt:</b> Mit doppelter Alkoholmenge entstehen rund <b>0,85 mol Ester</b> statt 0,67 mol, bei gleichem K<sub>c</sub> = 4. Ein Überschuss eines Edukts erhöht die Ausbeute (Prinzip von Le Chatelier)."
+   : "<b>Gleichgewicht eingestellt:</b> v<sub>hin</sub> = v<sub>rück</sub>. Die Stoffmengen ändern sich nicht mehr, Q = K<sub>c</sub> = 4. Die Reaktionen laufen aber <b>weiter</b> (Ringe in der Lupe, markiertes Teilchen) – das ist ein <b>dynamisches Gleichgewicht</b>. Hier: ⅔ mol Ester, Ausbeute ≈ 67 %.";
+}
+function updateMWG(){
+  const s=systems[0], n=s.n, q=Q(s);
+  $("qNum").textContent=fmt(n.E,2)+" · "+fmt(n.W,2); $("qDen").textContent=fmt(n.S,2)+" · "+fmt(n.A,2);
+  $("qVal").textContent=isFinite(q)?fmt(q,2):"∞ (keine Edukte)"; $("qVal").style.color=Math.abs(q-KC)/KC<0.01?"#14915f":"#1c2333";
+  const maxE=Math.min(PRESETS[s.key].S+PRESETS[s.key].E, PRESETS[s.key].A+PRESETS[s.key].E);
+  $("yield").textContent=fmt(100*n.E/maxE,0)+" %";
+  const m=systems.map(x=>x.markLog.map(t=>t==="S"?"Säure":"Ester").join(" → ")).filter(Boolean);
+  $("mark").innerHTML = `<b>● markiertes Teilchen</b> (gestrichelter Ring, wie bei einer Isotopenmarkierung): `+(m[0]||"–")+(systems[0].markCount?` &nbsp;(${systems[0].markCount} Umwandlungen)`:"");
+}
+/* ---------------- Steuerung ---------------- */
+function seg(id,fn){document.querySelectorAll("#"+id+" button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#"+id+" button").forEach(x=>x.classList.toggle("on",x===b));fn(b.dataset.v);});}
+seg("modeSeg",v=>{mode=v;reset();});
+seg("catSeg",v=>{cat=v==="1"; if(simT===0) span=cat?40:120;});
+$("play").onclick=()=>{running=!running;$("play").textContent=running?"⏸ Anhalten":"▶ Weiter";infoKey="";};
+$("reset").onclick=()=>reset();
+$("speed").oninput=e=>speed=+e.target.value;
+$("fs").onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();};
+document.addEventListener("keydown",e=>{if(e.key===" "){e.preventDefault();$("play").click();}});
+reset();
+let last=performance.now(),sAcc=0;
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  if(running){
+    const sdt=dt*speed; simT+=sdt;
+    systems.forEach(s=>stepSystem(s,sdt));
+    sAcc+=sdt; if(sAcc>=0.1){sAcc=0; systems.forEach(s=>s.hist.push({t:simT,...s.n,vF:vF(s),vB:vB(s)}));}
+    if(simT>span*0.97) span*=1.5;
+  }
+  systems.forEach(s=>stepParticles(s,(running?dt*speed:dt*0.4)));
+  drawSim(); drawCT(); drawVT(); updateMWG(); setInfo();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

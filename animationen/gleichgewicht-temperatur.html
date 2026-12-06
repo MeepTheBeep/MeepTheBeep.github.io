@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chemisches Gleichgewicht: NO₂/N₂O₄ – Einfluss der Temperatur</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1c2333;--muted:#5d6678;--line:#dfe3ec;--accent:#1c2333;
+  --no2:#9a4a12;--n2o4:#7d8699;--fw:#d97706;--bw:#2b6fd6;--hot:#d8342b;--cold:#2b6fd6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{font-size:20px;margin:0}
+header h1 span{color:var(--muted);font-weight:500}
+.opts{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;padding:7px 12px;font-size:14px;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--accent);color:#fff}
+.lbl{font-size:13px;color:var(--muted);margin-right:4px}
+.iconbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;cursor:pointer;font-size:14px}
+main{max-width:1340px;margin:0 auto;padding:14px;display:grid;grid-template-columns:290px minmax(0,1fr) 390px;gap:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+h3{margin:0 0 8px;font-size:15.5px}
+.flask{width:100%;aspect-ratio:270/330;display:block}
+.amp{width:100%;aspect-ratio:270/150;display:block;margin-top:6px}
+.note{font-size:12.5px;color:var(--muted);line-height:1.4;margin-top:6px}
+.eqn{font-size:21px;font-weight:700;text-align:center;padding:8px 6px;border-radius:10px;background:#f7f8fb;border:1px solid var(--line);margin-bottom:10px}
+.eqn .no2{color:var(--no2)} .eqn .n2o4{color:var(--n2o4)}
+.eqn small{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-top:2px}
+.eqn .dh{font-size:15px;color:var(--ink);font-weight:600;margin-left:12px}
+.sim{position:relative;width:100%;aspect-ratio:640/400;border-radius:12px;border:1px solid var(--line);overflow:hidden;background:#fff}
+.sim canvas{position:absolute;inset:0;width:100%;height:100%}
+.tctrl{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px}
+.tbtns{display:flex;gap:6px;flex-wrap:wrap}
+.tb{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;font-size:14px;cursor:pointer;font-weight:600}
+.tb.on{outline:3px solid #1c2333}
+.tb:disabled{opacity:.35;cursor:default}
+.slider{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}
+.slider input{flex:1}
+.temps{display:flex;gap:18px;margin-top:6px;font-size:14px;color:var(--muted)}
+.temps b{color:var(--ink);font-size:17px;font-variant-numeric:tabular-nums}
+.info{margin-top:10px;font-size:15.5px;line-height:1.5;padding:10px 12px;border-radius:10px;background:#f7f8fb;border-left:5px solid var(--line);min-height:70px}
+.info.hot{border-color:var(--hot);background:#fdf0ee}.info.cold{border-color:var(--cold);background:#ecf3fd}.info.eq{border-color:#14915f;background:#eaf7f1}
+.info .q{font-weight:700;margin-bottom:6px}
+.info .qb{display:flex;gap:6px;flex-wrap:wrap}
+.info .qb button{border:2px solid var(--line);background:#fff;border-radius:9px;padding:6px 10px;font-size:14.5px;cursor:pointer;font-weight:600}
+.mwg{display:flex;align-items:center;justify-content:center;gap:10px;font-size:19px;margin:6px 0 4px}
+.frac{display:inline-flex;flex-direction:column;align-items:center}
+.frac .num,.frac .den{padding:2px 6px;white-space:nowrap}
+.frac .bar{height:2px;background:var(--ink);align-self:stretch}
+.val{font-variant-numeric:tabular-nums;font-weight:700}
+.val.no2{color:var(--no2)} .val.n2o4{color:#5d6678}
+.tr{font-size:14px;font-weight:800;margin-left:2px}.tr.up{color:#14915f}.tr.dn{color:#d8342b}
+.qk{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:8px 10px;border-radius:10px;background:#f4f6fa;font-size:15.5px}
+.qk b{font-size:19px;font-variant-numeric:tabular-nums}
+.rel{font-weight:800;font-size:18px;padding:2px 10px;border-radius:8px}
+.rel.lt{background:#fff1dc;color:#b35f00}.rel.gt{background:#e6effc;color:#1d4fa3}.rel.eq{background:#eef0f5;color:var(--ink)}
+.kt{width:100%;aspect-ratio:370/150;display:block;margin-top:8px}
+.energy{width:100%;aspect-ratio:370/120;display:block;margin-top:4px}
+.rate{display:grid;grid-template-columns:136px 1fr 50px;gap:6px;align-items:center;font-size:13.5px;margin:4px 0}
+.rate .tk{height:13px;background:#eef0f5;border-radius:7px;overflow:hidden}
+.rate .fl{height:100%;width:0;border-radius:7px}
+.rate .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.dirmsg{font-size:14px;font-weight:700;text-align:center;margin-top:4px}
+table.mt{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px;font-variant-numeric:tabular-nums}
+table.mt th,table.mt td{border:1px solid var(--line);padding:4px 6px;text-align:right}
+table.mt th{background:#f4f6fa;text-align:center}
+table.mt td.sw{width:34px;padding:2px}
+table.mt td.sw div{height:18px;border-radius:4px;border:1px solid rgba(0,0,0,.2)}
+.wide{grid-column:1/-1}
+.ct{width:100%;height:220px;display:block}
+.ctleg{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--muted);margin-top:4px}
+.ctleg i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+@media (max-width:1250px){main{grid-template-columns:270px minmax(0,1fr)}.mwgpanel{grid-column:1/-1}}
+@media (max-width:760px){main{grid-template-columns:1fr}}
+.lp-back{color:#5d6678;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;padding:4px 12px 4px 0;border-right:1px solid #dfe3ec;align-self:center}.lp-back:hover{color:#1c2333}.lp-back:focus-visible{outline:3px solid #2456c8;outline-offset:2px;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <a class="lp-back" href="../index.html">‹ Übersicht</a>
+  <h1>Chemisches Gleichgewicht <span>· Einfluss der Temperatur (Le Chatelier)</span></h1>
+  <div class="opts">
+    <span><span class="lbl">Vorhersage-Modus:</span><span class="seg" id="predSeg"><button data-v="0" class="on">aus</button><button data-v="1">an</button></span></span>
+    <span><span class="lbl">Erwärmen:</span><span class="seg" id="heatSeg"><button data-v="real" class="on">realistisch</button><button data-v="instant">sofort</button></span></span>
+    <button class="iconbtn" id="pause">⏸ Anhalten</button>
+    <label class="lbl">Tempo <input type="range" id="speed" min="0.3" max="3" step="0.1" value="1" style="width:100px;vertical-align:middle"></label>
+    <button class="iconbtn" id="reset">↺ Neu</button>
+    <button class="iconbtn" id="fs">⛶ Vollbild</button>
+  </div>
+</header>
+<main>
+  <section class="panel">
+    <h3>Versuch: Kolben im Wasserbad</h3>
+    <canvas class="flask" id="flask"></canvas>
+    <h3 style="margin-top:8px">Farbe im Gleichgewicht</h3>
+    <canvas class="amp" id="amp"></canvas>
+    <div class="note"><b>NO₂</b>: rotbraun · <b>N₂O₄</b>: farblos.<br>Die Farbintensität zeigt direkt, wie viel NO₂ vorliegt.<br>Im Schulversuch: abgeschmolzene Ampullen (NO₂ ist giftig).</div>
+  </section>
+
+  <section class="panel">
+    <div class="eqn"><span class="no2">2 NO₂</span> &nbsp;⇌&nbsp; <span class="n2o4">N₂O₄</span><span class="dh">ΔH = −57 kJ/mol</span>
+      <small>rotbraun &nbsp;⇌&nbsp; farblos &nbsp;·&nbsp; Hinreaktion exotherm, Rückreaktion endotherm</small></div>
+    <div class="sim"><canvas id="sim"></canvas></div>
+    <div class="tctrl">
+      <div class="tbtns" id="tbtns">
+        <button class="tb" data-t="0" style="color:#2b6fd6">🧊 Eiswasser 0 °C</button>
+        <button class="tb on" data-t="20">Raumtemp. 20 °C</button>
+        <button class="tb" data-t="50" style="color:#c2410c">warm 50 °C</button>
+        <button class="tb" data-t="80" style="color:#d8342b">heiß 80 °C</button>
+        <button class="tb" data-t="100" style="color:#b91c1c">♨ siedend 100 °C</button>
+      </div>
+      <div class="slider"><span>0 °C</span><input type="range" id="tslider" min="0" max="100" step="1" value="20"><span>100 °C</span></div>
+      <div class="temps"><span>Wasserbad: <b id="tBath">20 °C</b></span><span>Gas im Kolben: <b id="tGas">20 °C</b></span></div>
+    </div>
+    <div class="info" id="info"></div>
+  </section>
+
+  <section class="panel mwgpanel">
+    <h3>Massenwirkungsgesetz</h3>
+    <div class="mwg"><span><i>Q</i> =</span><span class="frac"><span class="num">c(N₂O₄)</span><span class="bar"></span><span class="den">c²(NO₂)</span></span>
+      <span>=</span><span class="frac"><span class="num"><span class="val n2o4" id="vB"></span><span class="tr" id="tB"></span></span><span class="bar"></span><span class="den">(<span class="val no2" id="vA"></span><span class="tr" id="tA"></span>)²</span></span>
+      <span>= <b class="val" id="vQ"></b></span></div>
+    <div style="text-align:center;font-size:12.5px;color:#5d6678">c in mol/L · Q und K<sub>c</sub> in L/mol</div>
+    <div class="qk"><span>Q = <b id="qQ"></b></span><span class="rel eq" id="rel">=</span><span>K<sub>c</sub>(<span id="kT"></span>) = <b id="qK"></b></span></div>
+    <canvas class="kt" id="kt"></canvas>
+    <canvas class="energy" id="energy"></canvas>
+    <div class="rate"><span>v<sub>hin</sub> (exotherm)</span><div class="tk"><div class="fl" id="fF" style="background:var(--fw)"></div></div><span class="v" id="rF"></span></div>
+    <div class="rate"><span>v<sub>rück</sub> (endotherm)</span><div class="tk"><div class="fl" id="fB" style="background:var(--bw)"></div></div><span class="v" id="rB"></span></div>
+    <div class="dirmsg" id="dir"></div>
+    <h3 style="margin-top:10px">Messwerte im Gleichgewicht</h3>
+    <table class="mt" id="mt"><tr><th>T</th><th>c(NO₂)</th><th>c(N₂O₄)</th><th>K<sub>c</sub></th><th>Farbe</th></tr></table>
+    <div class="note">c in mmol/L, K<sub>c</sub> in L/mol. Neue Zeile, sobald sich bei einer neuen Temperatur das Gleichgewicht eingestellt hat. Werte aus ΔH und ΔS berechnet (K<sub>c</sub>(25 °C) ≈ 170 L/mol).</div>
+  </section>
+
+  <section class="panel wide">
+    <h3>Konzentrations-Zeit-Diagramm</h3>
+    <canvas class="ct" id="ct"></canvas>
+    <div class="ctleg"><span><i style="background:#9a4a12"></i>c(NO₂)</span><span><i style="background:#7d8699"></i>c(N₂O₄)</span><span><i style="background:repeating-linear-gradient(90deg,#d8342b 0 5px,transparent 5px 8px)"></i>Temperatur des Gases (rechte Achse)</span></div>
+  </section>
+</main>
+
+<script>
+(()=>{"use strict";
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, TAU=Math.PI*2;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const fmt=(v,d)=>v.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const $=id=>document.getElementById(id);
+function setup(cv,W,H){const dpr=Math.max(1,devicePixelRatio||1),r=cv.getBoundingClientRect(),w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;} const c=cv.getContext("2d");c.setTransform(w/W,0,0,h/H,0,0);return c;}
+function arrow(c,x1,y1,x2,y2,col,lw,hd){const a=Math.atan2(y2-y1,x2-x1);hd=hd||10;c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw;c.lineCap="round";
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-Math.cos(a)*hd*.7,y2-Math.sin(a)*hd*.7);c.stroke();
+  c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-Math.cos(a-.42)*hd,y2-Math.sin(a-.42)*hd);c.lineTo(x2-Math.cos(a+.42)*hd,y2-Math.sin(a+.42)*hd);c.closePath();c.fill();}
+
+/* ---------------- Thermodynamik & Modell ----------------
+   2 NO2 ⇌ N2O4,  ΔH° = −57,2 kJ/mol,  ΔS° = −175,8 J/(mol·K)
+   Kp = exp(−ΔG°/RT) (bar⁻¹),  Kc = Kp·RT (L/mol)                       */
+const R=8.314, dH=-57200, dS=-175.8, C0=20; // C0: Gesamt-„NO2-Äquivalent“ in mmol/L
+const KcLmol=T=>Math.exp(-(dH-T*dS)/(R*T))*0.08314*T;
+const Kmm=T=>KcLmol(T)/1000;                // in L/mmol (Rechnung in mmol/L)
+const xEq=T=>{const K=Kmm(T);return (-1+Math.sqrt(1+8*K*C0))/(4*K);};
+const k1Of=T=>{const K=Kmm(T),x=xEq(T);return 0.55/(4*x+1/K);}; // Modell-Kinetik (Zeitlupe, gleichmäßig schnell)
+const TK=c=>c+273.15;
+let x,y,Tgas,Tbath,simT,paused=false,speed=1,pred=false,instant=false,frozen=false;
+let hist=[],marks=[],eqReached=true,lastDir=null,logged=[],lastLogT=null;
+/* Farbe: NO2 absorbiert vor allem blaues/grünes Licht → rotbraun */
+function gasRGB(xx){const e=[0.010,0.042,0.105],b=[250,250,248];return b.map((v,i)=>Math.round(v*Math.exp(-e[i]*xx)));}
+const rgb=(a,al)=>al==null?`rgb(${a.join(",")})`:`rgba(${a.join(",")},${al})`;
+
+/* ---------------- Teilchen ---------------- */
+const SW=640,SH=400, PS=3; // 3 Teilchen pro mmol/L
+let P=[],fx=[];
+function mk(type,px,py){const s=60;const p={type,x:px,y:py,vx:rnd(-s,s),vy:rnd(-s,s),ang:rnd(0,TAU),va:rnd(-2,2),st:"free",t:0};P.push(p);return p;}
+const cnt=(t)=>P.filter(p=>p.type===t&&(p.st==="free"||p.st==="bind")).length;
+function reset(){
+  Tbath=Tgas=20; x=xEq(TK(20)); y=(C0-x)/2; simT=0; hist=[];marks=[];P=[];fx=[];eqReached=true;lastDir=null;frozen=false;logged=[];lastLogT=null;
+  for(let i=0;i<Math.round(x*PS);i++) mk("A",rnd(20,SW-20),rnd(20,SH-20));
+  for(let i=0;i<Math.round(y*PS);i++) mk("B",rnd(20,SW-20),rnd(20,SH-20));
+  $("tslider").value=20; markBtn(20); logEq(); setInfo("start"); renderLog();
+}
+function doFwd(){ // 2 NO2 → N2O4
+  const a=P.filter(p=>p.type==="A"&&p.st==="free"); if(a.length<2) return false;
+  const p=a[Math.floor(Math.random()*a.length)]; let q=null,bd=1e9; for(const o of a){ if(o===p)continue; const d=Math.hypot(o.x-p.x,o.y-p.y); if(d<bd){bd=d;q=o;} }
+  p.st=q.st="bind"; p.partner=q; q.partner=p; p.lead=true; p.t=q.t=0; return true;
+}
+function doBwd(){ // N2O4 → 2 NO2
+  const b=P.filter(p=>p.type==="B"&&p.st==="free"); if(!b.length) return false;
+  const p=b[Math.floor(Math.random()*b.length)]; p.st="dead"; const ca=Math.cos(p.ang),sa=Math.sin(p.ang), s=80;
+  const u=mk("A",p.x-ca*10,p.y-sa*10), v=mk("A",p.x+ca*10,p.y+sa*10); u.vx=-ca*s;u.vy=-sa*s;v.vx=ca*s;v.vy=sa*s;
+  fx.push({x:p.x,y:p.y,t:0,k:"b"}); return true;
+}
+let accF=0,accB=0;
+function stepModel(dt){
+  // Temperatur des Gases folgt dem Wasserbad
+  Tgas = instant? Tbath : Tgas+(Tbath-Tgas)*(1-Math.exp(-dt/2.6));
+  const T=TK(Tgas), K=Kmm(T), k1=k1Of(T), k2=k1/K;
+  const n=Math.ceil(dt/0.01);
+  for(let i=0;i<n;i++){const h=dt/n, r=k1*x*x-k2*y; let d=r*h; d=clamp(d,-y,x/2); y+=d; x-=2*d;}
+  simT+=dt;
+  const vF=k1*x*x, vB=k2*y;
+  accF+=vF*PS*dt; accB+=vB*PS*dt;
+  const desB=y*PS, pend=()=>P.filter(p=>p.st==="bind"&&p.lead).length, eff=()=>P.filter(p=>p.type==="B"&&p.st==="free").length+pend();
+  while(accF>=1){accF--; if(eff()-desB<0.6) doFwd();}
+  while(accB>=1){accB--; if(desB-eff()<0.6) doBwd();}
+  let g=0; while(eff()<desB-1.2&&g++<20){if(!doFwd())break;}
+  g=0; while(eff()>desB+1.2&&g++<20){if(!doBwd())break;}
+}
+function stepParticles(dt){
+  const vs=Math.sqrt(TK(Tgas)/293)*70; // Teilchen schneller bei höherer Temperatur
+  for(const p of P){
+    if(p.st==="dead") continue;
+    if(p.st==="bind"){ const q=p.partner, mx=(p.x+q.x)/2,my=(p.y+q.y)/2; p.x=lerp(p.x,mx,Math.min(1,dt*7)); p.y=lerp(p.y,my,Math.min(1,dt*7)); p.t+=dt;
+      if(p.lead&&p.t>0.38){p.st=q.st="dead"; const b=mk("B",mx,my); b.vx=(p.vx+q.vx)/2; b.vy=(p.vy+q.vy)/2; fx.push({x:mx,y:my,t:0,k:"f"});} continue; }
+    p.vx+=rnd(-1,1)*vs*3*dt; p.vy+=rnd(-1,1)*vs*3*dt;
+    const sp=Math.hypot(p.vx,p.vy), mx=p.type==="B"?vs*0.75:vs; if(sp>mx){p.vx*=mx/sp;p.vy*=mx/sp;} if(sp<mx*0.5){p.vx*=1.05;p.vy*=1.05;}
+    p.x+=p.vx*dt; p.y+=p.vy*dt; p.ang+=p.va*dt*(vs/70);
+    const r=p.type==="B"?22:14;
+    if(p.x<r){p.x=r;p.vx=Math.abs(p.vx);} if(p.x>SW-r){p.x=SW-r;p.vx=-Math.abs(p.vx);}
+    if(p.y<r){p.y=r;p.vy=Math.abs(p.vy);} if(p.y>SH-r){p.y=SH-r;p.vy=-Math.abs(p.vy);}
+  }
+  P=P.filter(p=>p.st!=="dead"); fx.forEach(f=>f.t+=dt); fx=fx.filter(f=>f.t<0.8);
+}
+
+/* ---------------- Temperatur ändern ---------------- */
+function markBtn(t){document.querySelectorAll(".tb").forEach(b=>b.classList.toggle("on",+b.dataset.t===t));}
+function setBath(t,fromSlider){
+  if(frozen) return;
+  if(Math.abs(t-Tbath)<0.5) return;
+  const dir=t>Tbath?"hot":"cold"; Tbath=t; $("tslider").value=t; markBtn(t);
+  marks.push({t:simT,label:(dir==="hot"?"↑ ":"↓ ")+t+" °C"});
+  eqReached=false; lastDir=dir;
+  if(pred&&!fromSlider){frozen=true; setInfo("pred");} else setInfo(dir);
+  updButtons();
+}
+function updButtons(){document.querySelectorAll(".tb").forEach(b=>b.disabled=frozen); $("tslider").disabled=frozen||pred;}
+document.querySelectorAll(".tb").forEach(b=>b.onclick=()=>setBath(+b.dataset.t));
+$("tslider").oninput=e=>{ if(!pred) setBath(+e.target.value,true); };
+
+/* ---------------- Texte ---------------- */
+function explain(d){
+  return d==="hot"
+   ? "<b>Zwang: Temperaturerhöhung</b> (Wärmezufuhr).<br><b>Ausweichen:</b> Begünstigt wird die <b>endotherme</b> Reaktion, die Wärme aufnimmt – hier die Rückreaktion N₂O₄ → 2 NO₂. Es entsteht mehr rotbraunes NO₂ → das Gas wird <b>dunkler</b>.<br>Im MWG: K<sub>c</sub> wird <b>kleiner</b>. Zuerst ist Q &gt; K<sub>c</sub>, bis sich das neue Gleichgewicht eingestellt hat."
+   : "<b>Zwang: Temperaturerniedrigung</b> (Wärmeentzug).<br><b>Ausweichen:</b> Begünstigt wird die <b>exotherme</b> Reaktion, die Wärme abgibt – hier die Hinreaktion 2 NO₂ → N₂O₄. Es entsteht mehr farbloses N₂O₄ → das Gas wird <b>heller</b>.<br>Im MWG: K<sub>c</sub> wird <b>größer</b>. Zuerst ist Q &lt; K<sub>c</sub>, bis sich das neue Gleichgewicht eingestellt hat.";
+}
+function setInfo(state){
+  const el=$("info");
+  if(state==="start"){el.className="info";el.innerHTML="Im verschlossenen Kolben liegt ein <b>Gleichgewicht</b> vor: Ständig verbinden sich zwei NO₂-Moleküle zu N₂O₄ (oranger Ring: Wärme wird frei) und N₂O₄-Moleküle zerfallen (blauer Ring: Wärme wird aufgenommen) – gleich schnell. Bei Raumtemperatur ist das Gas <b>hellbraun</b>.<br>Stelle den Kolben in ein anderes Wasserbad!";}
+  if(state==="hot"||state==="cold"){el.className="info "+state;el.innerHTML=explain(state);}
+  if(state==="pred"){el.className="info "+lastDir;el.innerHTML=`<div class="q">Der Kolben kommt ins Wasserbad mit ${Tbath} °C. Was passiert mit der Farbe?</div>
+    <div class="qb"><button data-p="hot">dunkler (mehr NO₂)</button><button data-p="cold">heller (mehr N₂O₄)</button><button data-p="n">bleibt gleich</button></div>`;
+    el.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const ok=b.dataset.p===lastDir; frozen=false; updButtons();
+      el.innerHTML=`<div class="q" style="color:${ok?"#14915f":"#d8342b"}">${ok?"✔ Richtig!":"✘ Nicht ganz:"}</div>`+explain(lastDir);});}
+  if(state==="eq"){el.className="info eq";el.innerHTML=`<div class="q">Neues Gleichgewicht bei ${fmt(Tgas,0)} °C</div>Q = K<sub>c</sub>(${fmt(Tgas,0)} °C) = ${fmtK(KcLmol(TK(Tgas)))} L/mol.<br><b>Wichtig:</b> Anders als bei einer Konzentrationsänderung hat sich hier der <b>Wert von K<sub>c</sub> selbst</b> geändert. K<sub>c</sub> ist temperaturabhängig: Bei einer exothermen Hinreaktion sinkt K<sub>c</sub> mit steigender Temperatur.<br><b>Le Chatelier:</b> Temperaturerhöhung begünstigt die endotherme, Temperaturerniedrigung die exotherme Reaktion.`;}
+}
+const fmtK=k=>k>=100?fmt(k,0).replace(/\./g,"\u202F"):(k>=10?fmt(k,1):fmt(k,2));
+
+/* ---------------- Messwerte ---------------- */
+function logEq(){
+  const t=Math.abs(Tgas-Tbath)<1?Tbath:Math.round(Tgas);
+  if(lastLogT!==null&&Math.abs(t-lastLogT)<1) return;
+  lastLogT=t; logged=logged.filter(r=>r.t!==t); logged.unshift({t,x,y,K:KcLmol(TK(Tgas)),col:gasRGB(x)}); logged=logged.slice(0,6); renderLog();
+}
+function renderLog(){
+  const rows=[...logged].sort((a,b)=>a.t-b.t).map(r=>`<tr><td>${r.t} °C</td><td>${fmt(r.x,1)}</td><td>${fmt(r.y,1)}</td><td>${fmtK(r.K)}</td><td class="sw"><div style="background:${rgb(r.col)}"></div></td></tr>`).join("");
+  $("mt").innerHTML=`<tr><th>T</th><th>c(NO₂)</th><th>c(N₂O₄)</th><th>K<sub>c</sub></th><th>Farbe</th></tr>`+rows;
+}
+
+/* ---------------- Zeichnen ---------------- */
+function drawNO2(c,px,py,ang,s,al){
+  s=s||1; c.globalAlpha=al==null?1:al;
+  const g=c.createRadialGradient(px,py,2,px,py,19*s);g.addColorStop(0,"rgba(160,70,10,.45)");g.addColorStop(1,"rgba(160,70,10,0)");
+  c.fillStyle=g;c.beginPath();c.arc(px,py,19*s,0,TAU);c.fill();
+  const ca=Math.cos(ang),sa=Math.sin(ang), O=[[-0.92,0.39],[0.92,0.39]].map(([u,v])=>[px+(u*ca-v*sa)*11*s,py+(u*sa+v*ca)*11*s]);
+  c.strokeStyle="#5d6678";c.lineWidth=2.2*s;O.forEach(o=>{c.beginPath();c.moveTo(px,py);c.lineTo(o[0],o[1]);c.stroke();});
+  O.forEach(o=>{c.beginPath();c.arc(o[0],o[1],5.6*s,0,TAU);c.fillStyle="#d8342b";c.fill();c.strokeStyle="rgba(0,0,0,.3)";c.lineWidth=1;c.stroke();});
+  c.beginPath();c.arc(px,py,5.2*s,0,TAU);c.fillStyle="#3a6ad6";c.fill();c.strokeStyle="rgba(0,0,0,.3)";c.stroke();
+  // ungepaartes Elektron (Radikal)
+  c.beginPath();c.arc(px+(sa)*9*s,py-(ca)*9*s,2.4*s,0,TAU);c.fillStyle="#ffcc00";c.fill();c.strokeStyle="#9a7400";c.lineWidth=.8;c.stroke();
+  c.globalAlpha=1;
+}
+function drawN2O4(c,px,py,ang,s){
+  s=s||1; const ca=Math.cos(ang),sa=Math.sin(ang), P2=(u,v)=>[px+(u*ca-v*sa)*s,py+(u*sa+v*ca)*s];
+  const N1=P2(-8.5,0),N2=P2(8.5,0), Os=[P2(-15,-9),P2(-15,9),P2(15,-9),P2(15,9)];
+  c.fillStyle="rgba(235,238,245,.8)";c.beginPath();c.ellipse(px,py,26*s,18*s,ang,0,TAU);c.fill();
+  c.strokeStyle="#5d6678";c.lineWidth=2.2*s;
+  [[N1,N2],[N1,Os[0]],[N1,Os[1]],[N2,Os[2]],[N2,Os[3]]].forEach(([a,b])=>{c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();});
+  Os.forEach(o=>{c.beginPath();c.arc(o[0],o[1],5.4*s,0,TAU);c.fillStyle="#d8342b";c.fill();c.strokeStyle="rgba(0,0,0,.3)";c.lineWidth=1;c.stroke();});
+  [N1,N2].forEach(n=>{c.beginPath();c.arc(n[0],n[1],5.2*s,0,TAU);c.fillStyle="#3a6ad6";c.fill();c.strokeStyle="rgba(0,0,0,.3)";c.stroke();});
+}
+function drawSim(){
+  const c=setup($("sim"),SW,SH); c.clearRect(0,0,SW,SH);
+  c.fillStyle=rgb(gasRGB(x),0.5);c.fillRect(0,0,SW,SH);
+  for(const p of P){ if(p.type==="A") drawNO2(c,p.x,p.y,p.ang); else drawN2O4(c,p.x,p.y,p.ang); }
+  for(const f of fx){const r=8+f.t*34, al=1-f.t/0.8; c.globalAlpha=al;c.strokeStyle=f.k==="f"?"#d97706":"#2b6fd6";c.lineWidth=3;c.beginPath();c.arc(f.x,f.y,r,0,TAU);c.stroke();c.globalAlpha=1;}
+  c.fillStyle="rgba(255,255,255,.88)";c.fillRect(6,6,250,22);
+  c.fillStyle="#1c2333";c.font="600 13px system-ui,sans-serif";c.textAlign="left";c.textBaseline="middle";c.fillText("Lupe: Gas im Kolben · "+fmt(Tgas,0)+" °C",12,17);
+  const ly=SH-16; c.fillStyle="rgba(255,255,255,.9)";c.fillRect(SW-392,ly-13,386,24);
+  c.font="12px system-ui,sans-serif";
+  drawNO2(c,SW-378,ly-1,0,0.6); c.fillStyle="#1c2333";c.fillText("NO₂ (braun, Radikal •)",SW-366,ly-1);
+  c.strokeStyle="#d97706";c.lineWidth=2.5;c.beginPath();c.arc(SW-220,ly-1,6,0,TAU);c.stroke();c.fillStyle="#b35f00";c.fillText("Wärme frei",SW-210,ly-1);
+  c.strokeStyle="#2b6fd6";c.beginPath();c.arc(SW-130,ly-1,6,0,TAU);c.stroke();c.fillStyle="#1d4fa3";c.fillText("Wärme aufgen.",SW-120,ly-1);
+}
+function drawFlask(){
+  const c=setup($("flask"),270,330); c.clearRect(0,0,270,330);
+  // Wasserbad
+  const wt=Tbath, wcol= wt<5?"#d7ecfb":(wt<35?"#e8f1f8":(wt<70?"#fbe9dc":"#fbd9cc"));
+  c.fillStyle=wcol;c.fillRect(30,150,210,150);
+  c.strokeStyle="#8a93a6";c.lineWidth=3;c.beginPath();c.moveTo(30,110);c.lineTo(30,300);c.lineTo(240,300);c.lineTo(240,110);c.stroke();
+  if(wt<5){c.fillStyle="rgba(255,255,255,.9)";c.strokeStyle="#9cc3e6";c.lineWidth=1.5;[[50,155],[200,160],[70,185],[195,200]].forEach(([a,b],i)=>{c.save();c.translate(a,b);c.rotate(i*.5);c.fillRect(-10,-10,20,20);c.strokeRect(-10,-10,20,20);c.restore();});}
+  if(wt>=70){c.strokeStyle="rgba(150,160,180,.6)";c.lineWidth=2;for(let i=0;i<5;i++){const xx=55+i*40, ph=simT*2+i;c.beginPath();for(let k=0;k<=30;k++){const yy=140-k*2.4, xs=xx+5*Math.sin(k/4+ph);k?c.lineTo(xs,yy):c.moveTo(xs,yy);}c.stroke();}
+    for(let i=0;i<8;i++){const bx=45+((i*37+simT*15)%180), by=290-((simT*40+i*29)%130);c.beginPath();c.arc(bx,by,2.5,0,TAU);c.strokeStyle="rgba(120,130,150,.6)";c.lineWidth=1;c.stroke();}}
+  // Kolben
+  const cx=135,cy=215,r=62;
+  c.save();c.beginPath();c.arc(cx,cy,r,0,TAU);c.rect(cx-14,60,28,100);c.clip();
+  c.fillStyle=rgb(gasRGB(x));c.fillRect(0,0,270,330);c.restore();
+  c.strokeStyle="#5d6678";c.lineWidth=2.5;c.beginPath();
+  const a0=Math.asin(14/r); c.arc(cx,cy,r,-Math.PI/2+a0,-Math.PI/2-a0+TAU);c.stroke();
+  c.beginPath();c.moveTo(cx-14,cy-r+2);c.lineTo(cx-14,62);c.moveTo(cx+14,cy-r+2);c.lineTo(cx+14,62);c.stroke();
+  c.fillStyle="#8a6d4a";c.fillRect(cx-17,48,34,16); // Stopfen
+  // Thermometer
+  c.fillStyle="#fff";c.strokeStyle="#5d6678";c.lineWidth=1.5;c.beginPath();c.roundRect(214,40,14,240,7);c.fill();c.stroke();
+  c.beginPath();c.arc(221,282,10,0,TAU);c.fillStyle="#d8342b";c.fill();c.stroke();
+  const ty=275-Tbath/100*220;c.fillStyle="#d8342b";c.fillRect(218,ty,6,280-ty);
+  c.fillStyle="#1c2333";c.font="700 14px system-ui,sans-serif";c.textAlign="center";c.fillText(Tbath+" °C",221,30);
+  c.fillStyle="#1c2333";c.font="700 14px system-ui,sans-serif";c.fillText(colorWord(x),cx,322);
+}
+function colorWord(xx){return xx<4?"fast farblos / blassgelb":xx<8?"hellbraun":xx<13?"braun":"dunkel rotbraun";}
+function drawAmp(){
+  const c=setup($("amp"),270,150); c.clearRect(0,0,270,150);
+  const Ts=[0,25,100], xs=[45,135,225];
+  Ts.forEach((t,i)=>{const col=gasRGB(xEq(TK(t))), X=xs[i];
+    c.save();c.beginPath();c.roundRect(X-14,10,28,70,[14,14,14,14]);c.clip();c.fillStyle=rgb(col);c.fillRect(X-14,10,28,70);c.restore();
+    c.strokeStyle="#5d6678";c.lineWidth=2;c.beginPath();c.roundRect(X-14,10,28,70,14);c.stroke();
+    c.fillStyle="#1c2333";c.font="700 13px system-ui,sans-serif";c.textAlign="center";c.fillText(t+" °C",X,98);});
+  // Farbskala
+  const g=c.createLinearGradient(20,0,250,0); for(let t=0;t<=100;t+=10) g.addColorStop(t/100,rgb(gasRGB(xEq(TK(t)))));
+  c.fillStyle=g;c.fillRect(20,112,230,16);c.strokeStyle="#c9cfdb";c.lineWidth=1;c.strokeRect(20,112,230,16);
+  const mx=20+clamp(Tgas,0,100)/100*230;
+  c.beginPath();c.moveTo(mx,110);c.lineTo(mx-6,103);c.lineTo(mx+6,103);c.closePath();c.fillStyle="#1c2333";c.fill();
+  c.fillStyle="#5d6678";c.font="11px system-ui,sans-serif";
+  if(mx>55){c.textAlign="left";c.fillText("0 °C",20,142);} if(mx<215){c.textAlign="right";c.fillText("100 °C",250,142);}
+  c.textAlign="center";c.fillStyle="#1c2333";c.fillText("jetzt",clamp(mx,32,238),142);
+}
+function drawKT(){
+  const c=setup($("kt"),370,150); c.clearRect(0,0,370,150);
+  const L=46,Rr=24,T0=14,B=28, X=t=>L+t/100*(370-L-Rr), Y=k=>T0+(1-(Math.log10(k)-0)/(3.3))*(150-T0-B);
+  c.strokeStyle="#e6e9f0";c.lineWidth=1;c.fillStyle="#5d6678";c.font="11px system-ui,sans-serif";c.textAlign="right";c.textBaseline="middle";
+  [1,10,100,1000].forEach(k=>{c.beginPath();c.moveTo(L,Y(k));c.lineTo(370-Rr,Y(k));c.stroke();c.fillText(k>=1000?"1\u202F000":String(k),L-5,Y(k));});
+  c.textAlign="center";c.textBaseline="alphabetic";[0,20,40,60,80,100].forEach(t=>c.fillText(t+" °C",X(t),150-12));
+  c.strokeStyle="#1c2333";c.lineWidth=2.5;c.beginPath();for(let t=0;t<=100;t+=2){const k=KcLmol(TK(t));t?c.lineTo(X(t),Y(k)):c.moveTo(X(t),Y(k));}c.stroke();
+  const k=KcLmol(TK(Tgas)); c.beginPath();c.arc(X(Tgas),Y(k),6,0,TAU);c.fillStyle="#e07b00";c.fill();
+  c.fillStyle="#1c2333";c.font="600 12px system-ui,sans-serif";c.textAlign="left";c.fillText("K_c (log. Skala) sinkt mit steigender Temperatur",L,11);
+}
+function drawEnergy(){
+  const c=setup($("energy"),370,120); c.clearRect(0,0,370,120);
+  const yA=26,yB=92;
+  c.strokeStyle="#1c2333";c.lineWidth=3;c.beginPath();c.moveTo(20,yA);c.lineTo(120,yA);c.moveTo(20,yB);c.lineTo(120,yB);c.stroke();
+  c.fillStyle="#9a4a12";c.font="700 14px system-ui,sans-serif";c.textAlign="left";c.textBaseline="middle";c.fillText("2 NO₂",24,yA-12);
+  c.fillStyle="#5d6678";c.fillText("N₂O₄",24,yB+13);
+  const hot=lastDir==="hot"&&!eqReached&&!frozen, cold=lastDir==="cold"&&!eqReached&&!frozen;
+  arrow(c,80,yA+4,80,yB-4,"#d97706",cold?5:3,12); arrow(c,104,yB-4,104,yA+4,"#2b6fd6",hot?5:3,12);
+  c.font="600 12.5px system-ui,sans-serif";
+  c.fillStyle="#b35f00";c.fillText("↓ Hin: exotherm (Wärme frei)",132,yA);
+  c.fillStyle="#1d4fa3";c.fillText("↑ Rück: endotherm (Wärme nötig)",132,yB);
+  c.fillStyle="#1c2333";c.font="700 12.5px system-ui,sans-serif";
+  c.fillText(hot?"Erwärmen → Rückreaktion begünstigt":cold?"Abkühlen → Hinreaktion begünstigt":"ΔH = −57 kJ/mol",132,(yA+yB)/2);
+}
+function drawCT(){
+  const cv=$("ct"), r=cv.getBoundingClientRect(), W=Math.max(400,r.width), H=220, c=setup(cv,W,H); c.clearRect(0,0,W,H);
+  const L=50,Rr=52,Tp=14,B=26, span=60, t1=Math.max(span,simT), t0=t1-span, maxC=21;
+  const X=t=>L+(t-t0)/span*(W-L-Rr), Y=v=>Tp+(1-v/maxC)*(H-Tp-B), YT=v=>Tp+(1-v/100)*(H-Tp-B);
+  c.strokeStyle="#e6e9f0";c.lineWidth=1;c.fillStyle="#5d6678";c.font="11px system-ui,sans-serif";c.textBaseline="middle";
+  for(let v=0;v<=20;v+=5){c.beginPath();c.moveTo(L,Y(v));c.lineTo(W-Rr,Y(v));c.stroke();c.textAlign="right";c.fillText(v,L-6,Y(v));}
+  c.fillStyle="#d8342b";c.textAlign="left";for(let v=0;v<=100;v+=25)c.fillText(v+" °C",W-Rr+6,YT(v));
+  c.save();c.translate(14,H/2);c.rotate(-Math.PI/2);c.textAlign="center";c.fillStyle="#5d6678";c.fillText("c in mmol/L",0,0);c.restore();
+  c.textAlign="right";c.textBaseline="alphabetic";c.fillStyle="#5d6678";c.fillText("Zeit →",W-Rr,H-6);
+  for(const m of marks){ if(m.t<t0) continue; const xx=X(m.t); c.setLineDash([5,4]);c.strokeStyle="#e07b00";c.lineWidth=1.5;c.beginPath();c.moveTo(xx,Tp);c.lineTo(xx,H-B);c.stroke();c.setLineDash([]);
+    c.fillStyle="#b35f00";c.font="600 11.5px system-ui,sans-serif";c.textAlign="left";c.fillText(m.label,xx+4,Tp+8);}
+  const line=(f,col,dash,Yf)=>{c.strokeStyle=col;c.lineWidth=2.6;c.setLineDash(dash||[]);c.beginPath();let st=false;for(const h of hist){if(h.t<t0)continue;const xx=X(h.t),yy=(Yf||Y)(f(h));st?c.lineTo(xx,yy):(c.moveTo(xx,yy),st=true);}c.stroke();c.setLineDash([]);};
+  line(h=>h.T,"#d8342b",[6,4],YT); line(h=>h.x,"#9a4a12"); line(h=>h.y,"#7d8699");
+}
+/* ---------------- MWG ---------------- */
+let prev={x:0,y:0},trAcc=0;
+function trend(id,v,o){const d=v-o,el=$(id); if(Math.abs(d)<0.003){el.textContent="";el.className="tr";} else {el.textContent=d>0?"↑":"↓";el.className="tr "+(d>0?"up":"dn");}}
+function updateMWG(dt){
+  const q=1000*y/(x*x), K=KcLmol(TK(Tgas));
+  $("vA").textContent=fmt(x/1000,4); $("vB").textContent=fmt(y/1000,4); $("vQ").textContent=fmtK(q);
+  $("qQ").textContent=fmtK(q); $("qK").textContent=fmtK(K); $("kT").textContent=fmt(Tgas,0)+" °C";
+  $("tBath").textContent=Tbath+" °C"; $("tGas").textContent=fmt(Tgas,0)+" °C";
+  trAcc+=dt; if(trAcc>0.25){trAcc=0;trend("tA",x,prev.x);trend("tB",y,prev.y);prev={x,y};}
+  const dev=(q-K)/K, rel=$("rel");
+  if(Math.abs(dev)<0.02){rel.textContent="=";rel.className="rel eq";} else if(q<K){rel.textContent="<";rel.className="rel lt";} else {rel.textContent=">";rel.className="rel gt";}
+  const T=TK(Tgas),k1=k1Of(T),k2=k1/Kmm(T), vF=k1*x*x, vB=k2*y, mx=Math.max(0.6,vF,vB);
+  $("fF").style.width=(vF/mx*100)+"%"; $("fB").style.width=(vB/mx*100)+"%"; $("rF").textContent=fmt(vF,2); $("rB").textContent=fmt(vB,2);
+  const d=$("dir");
+  if(frozen){d.textContent="(angehalten – erst vorhersagen!)";d.style.color="#e07b00";}
+  else if(Math.abs(dev)<0.02){d.textContent="v_hin = v_rück → dynamisches Gleichgewicht";d.style.color="#1c2333";}
+  else if(vF>vB){d.textContent="v_hin > v_rück → mehr N₂O₄ entsteht (heller)";d.style.color="#b35f00";}
+  else {d.textContent="v_rück > v_hin → mehr NO₂ entsteht (dunkler)";d.style.color="#1d4fa3";}
+  if(!eqReached&&!frozen&&Math.abs(dev)<0.01&&Math.abs(Tgas-Tbath)<1){eqReached=true;logEq();setInfo("eq");}
+}
+/* ---------------- Steuerung ---------------- */
+$("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"▶ Weiter":"⏸ Anhalten";};
+$("reset").onclick=()=>{reset();updButtons();};
+$("speed").oninput=e=>speed=+e.target.value;
+document.querySelectorAll("#predSeg button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#predSeg button").forEach(x=>x.classList.toggle("on",x===b));pred=b.dataset.v==="1";updButtons();});
+document.querySelectorAll("#heatSeg button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#heatSeg button").forEach(x=>x.classList.toggle("on",x===b));instant=b.dataset.v==="instant";});
+$("fs").onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();};
+
+reset(); updButtons();
+let last=performance.now(),sAcc=0;
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000); last=now;
+  if(!paused){const sdt=dt*speed; if(!frozen){stepModel(sdt); sAcc+=sdt; if(sAcc>=0.1){sAcc=0;hist.push({t:simT,x,y,T:Tgas}); if(hist.length>2000)hist.shift();}} stepParticles(sdt);}
+  drawSim();drawFlask();drawAmp();drawKT();drawEnergy();drawCT();updateMWG(dt);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
